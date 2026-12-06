@@ -516,7 +516,9 @@ fn main() {
                 MAX_GPIO,
                 v
             );
-            disp!($key, v);
+            if env::var($key).is_err() {
+                println!("cargo:rustc-env={}={}", $key, v);
+            }
         }};
     }
     let b = board.as_ref();
@@ -527,6 +529,28 @@ fn main() {
     let disp_cfg = b.and_then(|b| b.display_cs.map(|_| b));
     // QSPI panel: present when `display_qspi_sclk` is set (overrides SPI defaults).
     let qspi_cfg = b.and_then(|b| b.display_qspi_sclk.map(|_| b));
+    // QSPI panel knobs (CO5300 AMOLED), baked in the same env-if-unset form as
+    // the display knobs below; the reads must stay literal for the gate's lex.
+    if let Some(ref q) = qspi_cfg {
+        if env::var("PK_QSPI_SCLK").is_err() {
+            println!("cargo:rustc-env=PK_QSPI_SCLK={}", q.display_qspi_sclk.unwrap());
+        }
+        if env::var("PK_QSPI_DIO0").is_err() {
+            println!("cargo:rustc-env=PK_QSPI_DIO0={}", q.display_qspi_dio0.unwrap());
+        }
+        if env::var("PK_QSPI_DIO1").is_err() {
+            println!("cargo:rustc-env=PK_QSPI_DIO1={}", q.display_qspi_dio1.unwrap());
+        }
+        if env::var("PK_QSPI_DIO2").is_err() {
+            println!("cargo:rustc-env=PK_QSPI_DIO2={}", q.display_qspi_dio2.unwrap());
+        }
+        if env::var("PK_QSPI_DIO3").is_err() {
+            println!("cargo:rustc-env=PK_QSPI_DIO3={}", q.display_qspi_dio3.unwrap());
+        }
+        if env::var("PK_DSI_PWR_EN").is_err() {
+            println!("cargo:rustc-env=PK_DSI_PWR_EN={}", q.display_dsi_pwr_en.unwrap());
+        }
+    }
     // Half `BUILD_DISPLAY_SYS_CLOCK_HZ`, because the PIO transport spends two
     // instructions per bit and sets no divider. This fallback mirrors
     // boards/waveshare-touch-lcd.toml; it kept the pre-PIO 62.5 MHz after that file
@@ -635,15 +659,6 @@ fn main() {
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_INVERT_COLORS");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_COLOR_ORDER");
 
-    // QSPI panel knobs (CO5300 AMOLED): baked as env consts read in `display.rs`.
-    if let Some(ref q) = qspi_cfg {
-        disp_pin!("PK_QSPI_SCLK", q.display_qspi_sclk.unwrap());
-        disp_pin!("PK_QSPI_DIO0", q.display_qspi_dio0.unwrap());
-        disp_pin!("PK_QSPI_DIO1", q.display_qspi_dio1.unwrap());
-        disp_pin!("PK_QSPI_DIO2", q.display_qspi_dio2.unwrap());
-        disp_pin!("PK_QSPI_DIO3", q.display_qspi_dio3.unwrap());
-        disp_pin!("PK_DSI_PWR_EN", q.display_dsi_pwr_en.unwrap());
-    }
     println!("cargo:rerun-if-env-changed=PK_QSPI_SCLK");
     println!("cargo:rerun-if-env-changed=PK_QSPI_DIO0");
     println!("cargo:rerun-if-env-changed=PK_QSPI_DIO1");

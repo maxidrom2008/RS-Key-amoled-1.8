@@ -304,40 +304,16 @@ build", and `release-build.yml` refuses to create a release carrying one. \
 
 # Earlier equivalences used the legacy closure. They do not transfer to the
 # newly combined images merely because their Nix package names stayed the same.
-
-# waveshare-amoled-18 and firmware-waveshare-amoled-18 enable `display` just like
-# waveshare-one; no cargo-feature delta, so all P0-family statements that hold
-# for waveshare-one hold here too. One equivalent cell per column.
-[[cell]]
-properties = [
-  "p0-launch", "p0b",
-]
-columns = [
-  "waveshare-amoled-18",
-]
-disposition = "equivalent"
-basis = "same-cargo-features"
-same_as = "waveshare-one"
-why = """
-`--features display` is enabled by the board preset (QSPI CO5300 panel, \
-CST820 touch) and by `nix/firmware.nix`'s cargoFlags — identical feature \
-closure to waveshare-one. The P0-family derivation over cargo features has no \
-delta between these two columns."""
-
-[[cell]]
-properties = [
-  "p0-launch", "p0b",
-]
-columns = [
-  "firmware-waveshare-amoled-18",
-]
-disposition = "equivalent"
-basis = "same-cargo-features"
-same_as = "waveshare-one"
-why = """
-Nix package `firmware-waveshare-amoled-18` builds with \
-`cargoFlags = ["--features" "display"]`, identical feature closure to \
-waveshare-one. The P0-family derivation over cargo features has no delta."""
+#
+# The two `waveshare-amoled-18` columns added with the board preset carry NO
+# cells on purpose, and the earlier `equivalent` cells here were removed by the
+# gate rather than by opinion: `p0-launch` and `p0b` are tranche NAMES, not
+# property ids, so neither was a row of this matrix; an equivalence chains to a
+# `covered` cell and `waveshare-one` carries none, so there was nothing to
+# inherit; and the package column enables `display`, whose closure delta
+# (`rsk-display`, `rsk-ui` and friends compile) refutes `same-cargo-features`
+# outright. Both columns are gaps with the questions below, which is the honest
+# disposition until evidence exists at these configurations.
 
 [[question]]
 column = "firmware"
@@ -715,20 +691,24 @@ column = "waveshare-amoled-18"
 owner = "contributor"
 settled_by = "evidence"
 text = """
-The Waveshare RP2350-Touch-AMOLED-1.8 V2: QSPI CO5300 panel (368×448), \
-CST820 I2C touch, PWR KEY on GPIO18 (active-low). The board preset sets \
-`flash.size_mb=16`, `kvmain_kb=1408`, `display.tp_chip=cst820`, and a \
-power-key presence gate. Does any P0-family statement depend on the QSPI \
-panel wiring, CST820 touch handling, or the active-low PWR KEY instead of \
-BOOTSEL?"""
+The Waveshare RP2350-Touch-AMOLED-1.8 V2 board preset: QSPI CO5300 panel \
+(368×448), CST820 I2C touch, wake button on GPIO18 (active-low). Presence \
+remains BOOTSEL — the preset sets `presence.source = "bootsel"`, GPIO18 is \
+the display wake pin, not a presence source. The knob delta against \
+`waveshare-one` is the display pins, `flash.size_mb=16` and `led.kind=none`, \
+and no `check.sh` row builds `firmware` on this board at all. Does any \
+P0-family statement depend on the QSPI panel wiring or CST820 touch \
+handling?"""
 
 [[question]]
 column = "firmware-waveshare-amoled-18"
 owner = "contributor"
 settled_by = "evidence"
 text = """
-The `display` feature is enabled (QSPI CO5300 panel, CST820 touch). The \
-gate builds it and checks the stack floor. SEC-DISP-* rows are NOT \
-out-of-scope here — `rsk-display` and `rsk-ui` compile. Evidence from a \
-physical V2 board is needed for touch alignment, panel timing, and the \
-PWR KEY presence gate (active-low on GPIO18)."""
+The `display` feature is enabled (QSPI CO5300 panel, CST820 touch), and the \
+derived closure pulls `rsk-display`, `rsk-ui`, `rsk-bip39`, `rsk-slip39` and \
+`rsk-device`'s display wiring — so the SEC-DISP-* rows are NOT out-of-scope \
+here the way they are on the featureless columns. No `check.sh` row builds \
+this package; the closest, `build firmware (display)`, pins the CST328 SPI \
+panel. Evidence from a physical V2 board is needed for touch alignment and \
+panel timing."""

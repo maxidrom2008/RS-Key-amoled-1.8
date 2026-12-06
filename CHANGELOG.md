@@ -38,6 +38,23 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 ## [Unreleased]
 
+### Added
+
+- `waveshare-amoled-18` board preset (Waveshare RP2350-Touch-AMOLED-1.8 V2:
+  QSPI CO5300 panel, CST820 touch) and its `firmware-waveshare-amoled-18`
+  Nix package. The assurance matrix now carries settling questions for both
+  columns instead of the broken `equivalent` cells the first draft claimed —
+  `p0-launch`/`p0b` are tranche names, not property rows, and the package
+  column's `display` closure delta refutes `same-cargo-features` outright.
+
+### Fixed
+
+- `firmware/build.rs` bakes the QSPI panel pins (`PK_QSPI_SCLK`,
+  `PK_QSPI_DIO0..3`, `PK_DSI_PWR_EN`) with literal `env::var` reads so the
+  assurance gate's lex can match them against their
+  `rerun-if-env-changed` declarations; the macro-expanded reads it replaces
+  were invisible to the gate.
+
 ## [0.5.0] - 2026-12-03
 
 <!-- @increase-anti-rollback-epoch{"reason": "Older firmware can restore the vendor PIN bypass, P-521 signing defect and weak RSA prime generation."} -->

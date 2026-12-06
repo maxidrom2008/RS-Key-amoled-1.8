@@ -79,6 +79,13 @@ struct BoardConfig {
     display_i2c_freq_hz: Option<u32>,
     display_invert_colors: Option<bool>,
     display_color_order: Option<String>,
+    // QSPI panel (CO5300 AMOLED): 4 data lines + clock; DSI power enable.
+    display_qspi_sclk: Option<u8>,
+    display_qspi_dio0: Option<u8>,
+    display_qspi_dio1: Option<u8>,
+    display_qspi_dio2: Option<u8>,
+    display_qspi_dio3: Option<u8>,
+    display_dsi_pwr_en: Option<u8>,
 }
 
 fn read_board() -> Option<BoardConfig> {
@@ -123,6 +130,12 @@ fn parse_toml(raw: &str) -> BoardConfig {
         display_i2c_freq_hz: None,
         display_invert_colors: None,
         display_color_order: None,
+        display_qspi_sclk: None,
+        display_qspi_dio0: None,
+        display_qspi_dio1: None,
+        display_qspi_dio2: None,
+        display_qspi_dio3: None,
+        display_dsi_pwr_en: None,
     };
     let mut sec = "";
     fn strip_comment(s: &str) -> &str {
@@ -224,6 +237,12 @@ fn parse_toml(raw: &str) -> BoardConfig {
             ("display", "i2c_freq_hz") => c.display_i2c_freq_hz = Some(u32(v)),
             ("display", "invert_colors") => c.display_invert_colors = Some(b(v)),
             ("display", "color_order") => c.display_color_order = Some(u(v).to_string()),
+            ("display", "qspi_sclk") => c.display_qspi_sclk = Some(u8(v)),
+            ("display", "qspi_dio0") => c.display_qspi_dio0 = Some(u8(v)),
+            ("display", "qspi_dio1") => c.display_qspi_dio1 = Some(u8(v)),
+            ("display", "qspi_dio2") => c.display_qspi_dio2 = Some(u8(v)),
+            ("display", "qspi_dio3") => c.display_qspi_dio3 = Some(u8(v)),
+            ("display", "dsi_pwr_en") => c.display_dsi_pwr_en = Some(u8(v)),
             _ => {}
         }
     }
@@ -506,6 +525,8 @@ fn main() {
     // under-specifies is dropped here. The knobs below then fall back to the
     // Waveshare RP2350-Touch-LCD defaults.
     let disp_cfg = b.and_then(|b| b.display_cs.map(|_| b));
+    // QSPI panel: present when `display_qspi_sclk` is set (overrides SPI defaults).
+    let qspi_cfg = b.and_then(|b| b.display_qspi_sclk.map(|_| b));
     // Half `BUILD_DISPLAY_SYS_CLOCK_HZ`, because the PIO transport spends two
     // instructions per bit and sets no divider. This fallback mirrors
     // boards/waveshare-touch-lcd.toml; it kept the pre-PIO 62.5 MHz after that file
@@ -521,10 +542,13 @@ fn main() {
         "PK_DISPLAY_CS",
         disp_cfg.and_then(|b| b.display_cs).unwrap_or(13)
     );
-    disp_pin!(
-        "PK_DISPLAY_DC",
-        disp_cfg.and_then(|b| b.display_dc).unwrap_or(14)
-    );
+    // DC pin: only set for SPI panels (QSPI uses command/address/data phases).
+    if qspi_cfg.is_none() {
+        disp_pin!(
+            "PK_DISPLAY_DC",
+            disp_cfg.and_then(|b| b.display_dc).unwrap_or(14)
+        );
+    }
     disp_pin!(
         "PK_DISPLAY_RST",
         disp_cfg.and_then(|b| b.display_rst).unwrap_or(15)
@@ -586,11 +610,11 @@ fn main() {
             .or_else(|| disp_cfg.and_then(|b| b.display_tp_chip.clone()))
             .unwrap_or_else(|| "cst328".to_string());
         match chip.as_str() {
-            "cst328" | "cst3530" => {}
-            other => panic!("DISPLAY_TP_CHIP: {other:?} (want cst328 or cst3530)"),
+            "cst328" | "cst3530" | "cst820" => {}
+            other => panic!("DISPLAY_TP_CHIP: {other:?} (want cst328, cst3530, or cst820)"),
         }
         println!("cargo:rustc-cfg=display_tp=\"{chip}\"");
-        println!("cargo:rustc-check-cfg=cfg(display_tp, values(\"cst328\", \"cst3530\"))");
+        println!("cargo:rustc-check-cfg=cfg(display_tp, values(\"cst328\", \"cst3530\", \"cst820\"))");
     }
 
     // Display knobs flow from `board.toml`/env var into PK_DISPLAY_*; any change
@@ -608,6 +632,22 @@ fn main() {
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_I2C_FREQ_HZ");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_INVERT_COLORS");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_COLOR_ORDER");
+
+    // QSPI panel knobs (CO5300 AMOLED): baked as env consts read in `display.rs`.
+    if let Some(ref q) = qspi_cfg {
+        disp_pin!("PK_QSPI_SCLK", q.display_qspi_sclk.unwrap());
+        disp_pin!("PK_QSPI_DIO0", q.display_qspi_dio0.unwrap());
+        disp_pin!("PK_QSPI_DIO1", q.display_qspi_dio1.unwrap());
+        disp_pin!("PK_QSPI_DIO2", q.display_qspi_dio2.unwrap());
+        disp_pin!("PK_QSPI_DIO3", q.display_qspi_dio3.unwrap());
+        disp_pin!("PK_DSI_PWR_EN", q.display_dsi_pwr_en.unwrap());
+    }
+    println!("cargo:rerun-if-env-changed=PK_QSPI_SCLK");
+    println!("cargo:rerun-if-env-changed=PK_QSPI_DIO0");
+    println!("cargo:rerun-if-env-changed=PK_QSPI_DIO1");
+    println!("cargo:rerun-if-env-changed=PK_QSPI_DIO2");
+    println!("cargo:rerun-if-env-changed=PK_QSPI_DIO3");
+    println!("cargo:rerun-if-env-changed=PK_DSI_PWR_EN");
 
     for (env_var, baked) in [("FAKE_MKEK", "PK_FAKE_MKEK"), ("FAKE_DEVK", "PK_FAKE_DEVK")] {
         if let Some(hex) = resolve_fake_key(env_var) {

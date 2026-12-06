@@ -531,7 +531,7 @@ fn main() {
     let qspi_cfg = b.and_then(|b| b.display_qspi_sclk.map(|_| b));
     // QSPI panel knobs (CO5300 AMOLED), baked in the same env-if-unset form as
     // the display knobs below; the reads must stay literal for the gate's lex.
-    if let Some(ref q) = qspi_cfg {
+    if let Some(q) = qspi_cfg {
         if env::var("PK_QSPI_SCLK").is_err() {
             println!(
                 "cargo:rustc-env=PK_QSPI_SCLK={}",

@@ -533,22 +533,40 @@ fn main() {
     // the display knobs below; the reads must stay literal for the gate's lex.
     if let Some(ref q) = qspi_cfg {
         if env::var("PK_QSPI_SCLK").is_err() {
-            println!("cargo:rustc-env=PK_QSPI_SCLK={}", q.display_qspi_sclk.unwrap());
+            println!(
+                "cargo:rustc-env=PK_QSPI_SCLK={}",
+                q.display_qspi_sclk.unwrap()
+            );
         }
         if env::var("PK_QSPI_DIO0").is_err() {
-            println!("cargo:rustc-env=PK_QSPI_DIO0={}", q.display_qspi_dio0.unwrap());
+            println!(
+                "cargo:rustc-env=PK_QSPI_DIO0={}",
+                q.display_qspi_dio0.unwrap()
+            );
         }
         if env::var("PK_QSPI_DIO1").is_err() {
-            println!("cargo:rustc-env=PK_QSPI_DIO1={}", q.display_qspi_dio1.unwrap());
+            println!(
+                "cargo:rustc-env=PK_QSPI_DIO1={}",
+                q.display_qspi_dio1.unwrap()
+            );
         }
         if env::var("PK_QSPI_DIO2").is_err() {
-            println!("cargo:rustc-env=PK_QSPI_DIO2={}", q.display_qspi_dio2.unwrap());
+            println!(
+                "cargo:rustc-env=PK_QSPI_DIO2={}",
+                q.display_qspi_dio2.unwrap()
+            );
         }
         if env::var("PK_QSPI_DIO3").is_err() {
-            println!("cargo:rustc-env=PK_QSPI_DIO3={}", q.display_qspi_dio3.unwrap());
+            println!(
+                "cargo:rustc-env=PK_QSPI_DIO3={}",
+                q.display_qspi_dio3.unwrap()
+            );
         }
         if env::var("PK_DSI_PWR_EN").is_err() {
-            println!("cargo:rustc-env=PK_DSI_PWR_EN={}", q.display_dsi_pwr_en.unwrap());
+            println!(
+                "cargo:rustc-env=PK_DSI_PWR_EN={}",
+                q.display_dsi_pwr_en.unwrap()
+            );
         }
     }
     // Half `BUILD_DISPLAY_SYS_CLOCK_HZ`, because the PIO transport spends two

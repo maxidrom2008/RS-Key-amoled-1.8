@@ -403,6 +403,14 @@ in
       name = "firmware-romu";
       board = "romu";
     };
+    firmware-waveshare-amoled-18 = mkFirmware {
+      name = "firmware-waveshare-amoled-18";
+      board = "waveshare-amoled-18";
+      cargoFlags = [
+        "--features"
+        "display"
+      ];
+    };
     # The strict admin-write posture as its own shipped flavor. The default
     # `firmware` is now the permissive, full-ykman-compatible admin surface;
     # `firmware-strict-config` restores the historical presence/PIN-gated config

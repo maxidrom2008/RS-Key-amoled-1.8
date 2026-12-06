@@ -675,3 +675,15 @@ The V2 package selects the CST3530 driver with `DISPLAY_TP_CHIP=cst3530`. \
 The gate builds it and checks the stack floor. The image harness can exercise \
 its I2C transactions and report handling. Touch alignment, timing and the \
 electrical behavior still need evidence from a physical V2 board."""
+
+[[question]]
+column = "firmware-waveshare-amoled-18"
+owner = "contributor"
+settled_by = "evidence"
+text = """
+The Waveshare RP2350-Touch-AMOLED-1.8 V2: QSPI CO5300 panel (368×448), \
+CST820 I2C touch, PWR KEY on GPIO18 (active-low). The `display` feature is \
+enabled — `rsk-display` and `rsk-ui` are compiled — so the SEC-DISP-* rows \
+are NOT out-of-scope here. The geometry is 16 MB with `kvmain_kb=1408`. Does \
+any P0-family statement depend on the QSPI panel wiring, CST820 touch handling, \
+or the PWR KEY presence gate (active-low on GPIO18 instead of BOOTSEL)?"""

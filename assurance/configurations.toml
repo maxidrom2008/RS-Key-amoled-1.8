@@ -687,3 +687,14 @@ CST820 I2C touch, PWR KEY on GPIO18 (active-low). The board preset sets \
 power-key presence gate. Does any P0-family statement depend on the QSPI \
 panel wiring, CST820 touch handling, or the active-low PWR KEY instead of \
 BOOTSEL?"""
+
+[[question]]
+column = "firmware-waveshare-amoled-18"
+owner = "contributor"
+settled_by = "evidence"
+text = """
+The `display` feature is enabled (QSPI CO5300 panel, CST820 touch). The \
+gate builds it and checks the stack floor. SEC-DISP-* rows are NOT \
+out-of-scope here — `rsk-display` and `rsk-ui` compile. Evidence from a \
+physical V2 board is needed for touch alignment, panel timing, and the \
+PWR KEY presence gate (active-low on GPIO18)."""

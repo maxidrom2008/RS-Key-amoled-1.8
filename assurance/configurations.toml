@@ -305,6 +305,40 @@ build", and `release-build.yml` refuses to create a release carrying one. \
 # Earlier equivalences used the legacy closure. They do not transfer to the
 # newly combined images merely because their Nix package names stayed the same.
 
+# waveshare-amoled-18 and firmware-waveshare-amoled-18 enable `display` just like
+# waveshare-one; no cargo-feature delta, so all P0-family statements that hold
+# for waveshare-one hold here too. One equivalent cell per column.
+[[cell]]
+properties = [
+  "p0-launch", "p0b",
+]
+columns = [
+  "waveshare-amoled-18",
+]
+disposition = "equivalent"
+basis = "same-cargo-features"
+same_as = "waveshare-one"
+why = """
+`--features display` is enabled by the board preset (QSPI CO5300 panel, \
+CST820 touch) and by `nix/firmware.nix`'s cargoFlags — identical feature \
+closure to waveshare-one. The P0-family derivation over cargo features has no \
+delta between these two columns."""
+
+[[cell]]
+properties = [
+  "p0-launch", "p0b",
+]
+columns = [
+  "firmware-waveshare-amoled-18",
+]
+disposition = "equivalent"
+basis = "same-cargo-features"
+same_as = "waveshare-one"
+why = """
+Nix package `firmware-waveshare-amoled-18` builds with \
+`cargoFlags = ["--features" "display"]`, identical feature closure to \
+waveshare-one. The P0-family derivation over cargo features has no delta."""
+
 [[question]]
 column = "firmware"
 owner = "contributor"

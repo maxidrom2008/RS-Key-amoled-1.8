@@ -46,6 +46,9 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   columns instead of the broken `equivalent` cells the first draft claimed —
   `p0-launch`/`p0b` are tranche names, not property rows, and the package
   column's `display` closure delta refutes `same-cargo-features` outright.
+- **bcdDevice → 0x0BF7.** The waveshare-amoled-18 board table and its
+  QSPI pin plumbing in firmware/build.rs are build inputs that reach the
+  image, so the counter moves with them; existing boards keep their behaviour.
 
 ### Fixed
 

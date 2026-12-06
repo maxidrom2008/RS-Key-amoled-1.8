@@ -62,15 +62,15 @@ The `freshness` axis reads committed history only, so an uncommitted edit to an 
 | `SEC-REF-004` | `R4bEventConsensus` | 2 of 9 | 0 | 2 of 9 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-REF-005` | `NoAuthorizationBypassA` | 1 of 2 | 0 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-REF-006` | `RequiredGateAgreesWithRelation` | 0 of 1 | 0 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
-| `SEC-FIDO-001` | `NoAuthorizationBypass` | 5 of 50 | 12 | 0 of 0 | 4 | 0 | 0 | 4 | `f52b720` stale (60 input(s) newer) | BOUNDED |
-| `SEC-FIDO-002` | `NoCrossTransportTouchConsumption` | 5 of 42 | 5 | 0 of 0 | 2 | 0 | 0 | 4 | `31c21a7` stale (6 input(s) newer) | BOUNDED |
-| `SEC-FIDO-003` | `NoTokenAfterInvalidation` | 5 of 45 | 6 | 0 of 0 | 2 | 0 | 0 | 0 | `31c21a7` stale (11 input(s) newer) | BOUNDED |
-| `SEC-FIDO-004` | `NoAccessibleSecretWithoutGate` | 5 of 39 | 2 | 0 of 0 | 0 | 0 | 0 | 0 | `31c21a7` stale (6 input(s) newer) | MODELLED-ONLY |
-| `SEC-FIDO-005` | `NoUnmanageableCredential` | 5 of 40 | 3 | 0 of 0 | 0 | 0 | 0 | 0 | `31c21a7` stale (8 input(s) newer) | MODELLED-ONLY |
-| `SEC-FIDO-006` | `ResetNeverWeakensSurvivingState` | 5 of 40 | 3 | 0 of 0 | 1 | 0 | 0 | 0 | `31c21a7` stale (7 input(s) newer) | BOUNDED |
-| `SEC-FIDO-006A` | `ResetKeepsThePinGate` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (3 input(s) newer) | BOUNDED |
-| `SEC-FIDO-006B` | `ResetKeepsTheAlwaysUvGate` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (3 input(s) newer) | BOUNDED |
-| `SEC-FIDO-006C` | `ResetKeepsTheBackupSeal` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (3 input(s) newer) | BOUNDED |
+| `SEC-FIDO-001` | `NoAuthorizationBypass` | 5 of 50 | 12 | 0 of 0 | 4 | 0 | 0 | 4 | `f52b720` stale (62 input(s) newer) | BOUNDED |
+| `SEC-FIDO-002` | `NoCrossTransportTouchConsumption` | 5 of 42 | 5 | 0 of 0 | 2 | 0 | 0 | 4 | `31c21a7` stale (7 input(s) newer) | BOUNDED |
+| `SEC-FIDO-003` | `NoTokenAfterInvalidation` | 5 of 45 | 6 | 0 of 0 | 2 | 0 | 0 | 0 | `31c21a7` stale (13 input(s) newer) | BOUNDED |
+| `SEC-FIDO-004` | `NoAccessibleSecretWithoutGate` | 5 of 39 | 2 | 0 of 0 | 0 | 0 | 0 | 0 | `31c21a7` stale (7 input(s) newer) | MODELLED-ONLY |
+| `SEC-FIDO-005` | `NoUnmanageableCredential` | 5 of 40 | 3 | 0 of 0 | 0 | 0 | 0 | 0 | `31c21a7` stale (10 input(s) newer) | MODELLED-ONLY |
+| `SEC-FIDO-006` | `ResetNeverWeakensSurvivingState` | 5 of 40 | 3 | 0 of 0 | 1 | 0 | 0 | 0 | `31c21a7` stale (8 input(s) newer) | BOUNDED |
+| `SEC-FIDO-006A` | `ResetKeepsThePinGate` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (4 input(s) newer) | BOUNDED |
+| `SEC-FIDO-006B` | `ResetKeepsTheAlwaysUvGate` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (4 input(s) newer) | BOUNDED |
+| `SEC-FIDO-006C` | `ResetKeepsTheBackupSeal` | 1 of 2 | 1 | 0 of 0 | 1 | 0 | 0 | 0 | `b185fc3` stale (4 input(s) newer) | BOUNDED |
 | `SEC-FIDO-007` | `RamNeverOutlivesFlashSeed` | 4 of 5 | 1 | 0 of 0 | 0 | 1 | 0 | 0 | `3e08f75` stale (10 input(s) newer) | MODELLED-ONLY |
 | `SEC-FIDO-008` | `NoLiveTokenWithoutPinRecord` | 4 of 5 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `31c21a7` stale (5 input(s) newer) | MODELLED-ONLY |
 | `SEC-FIDO-009` | `OpAdvancesIsOneActivity` | 1 of 2 | 0 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
@@ -86,12 +86,12 @@ The `freshness` axis reads committed history only, so an uncommitted edit to an 
 | `SEC-SEAM-004` | `ReselectPreservesAccessStatus` | 2 of 31 | 2 | 1 of 2 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-SEAM-005` | `ExemptRefusalPreservesStatus` | 2 of 31 | 2 | 1 of 2 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-SEAM-006` | `AccessCodeRemovalNeedsTheCode` | 2 of 30 | 1 | 1 of 2 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
-| `SEC-STORE-001` | `NoOrphanedMetadata` | 2 of 13 | 2 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | MODELLED-ONLY |
-| `SEC-STORE-002` | `NoFalseAbsent` | 2 of 13 | 2 | 0 of 0 | 3 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | BOUNDED |
-| `SEC-STORE-003` | `NoRecordLostToMetaWrite` | 2 of 15 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | MODELLED-ONLY |
-| `SEC-STORE-004` | `NoFalseMetaAbsent` | 2 of 12 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | MODELLED-ONLY |
-| `SEC-STORE-005` | `CacheHonest` | 2 of 4 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | MODELLED-ONLY |
-| `SEC-STORE-006` | `NoSilentOrphan` | 2 of 12 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (3 input(s) newer) | MODELLED-ONLY |
+| `SEC-STORE-001` | `NoOrphanedMetadata` | 2 of 13 | 2 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | MODELLED-ONLY |
+| `SEC-STORE-002` | `NoFalseAbsent` | 2 of 13 | 2 | 0 of 0 | 3 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | BOUNDED |
+| `SEC-STORE-003` | `NoRecordLostToMetaWrite` | 2 of 15 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | MODELLED-ONLY |
+| `SEC-STORE-004` | `NoFalseMetaAbsent` | 2 of 12 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | MODELLED-ONLY |
+| `SEC-STORE-005` | `CacheHonest` | 2 of 4 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | MODELLED-ONLY |
+| `SEC-STORE-006` | `NoSilentOrphan` | 2 of 12 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | `982fb2f` stale (4 input(s) newer) | MODELLED-ONLY |
 | `SEC-LAT-001` | `NoAuthWhenBlocked` | 2 of 16 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-LAT-002` | `WrongAttemptIsCharged` | 2 of 17 | 1 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
 | `SEC-LAT-003` | `BudgetRisesOnlyWithItsSecret` | 2 of 24 | 9 | 0 of 0 | 0 | 0 | 0 | 0 | — | MODELLED-ONLY |
@@ -147,6 +147,7 @@ The same 40 P0-family rows, counted the other way round: per column rather than 
 | `firmware-2mb` | package | yes | 3 | 4 |
 | `firmware-16mb` | package | yes | 3 | 4 |
 | `firmware-romu` | package | yes | 3 | 4 |
+| `firmware-waveshare-amoled-18` | package | no | 0 | 7 |
 | `firmware-strict-config` | package | yes | 3 | 4 |
 | `keygen-bench` | feature | no | 3 | 4 |
 | `core1-stats` | feature | no | 3 | 4 |
@@ -160,6 +161,7 @@ The same 40 P0-family rows, counted the other way round: per column rather than 
 | `romu` | board | no | 3 | 4 |
 | `seeed-xiao` | board | no | 3 | 4 |
 | `tenstar-usb` | board | no | 3 | 4 |
+| `waveshare-amoled-18` | board | no | 0 | 7 |
 | `waveshare-one` | board | no | 3 | 4 |
 | `waveshare-touch-lcd` | board | no | 3 | 4 |
 
@@ -171,23 +173,23 @@ Three spellings of "not current", which used to sit on two different pages and i
 
 | Kind | Subject | What is outstanding |
 |---|---|---|
-| bundle | `SEC-FIDO-001` | 60 input(s) newer than `f52b720` |
-| bundle | `SEC-FIDO-002` | 6 input(s) newer than `31c21a7` |
-| bundle | `SEC-FIDO-003` | 11 input(s) newer than `31c21a7` |
-| bundle | `SEC-FIDO-004` | 6 input(s) newer than `31c21a7` |
-| bundle | `SEC-FIDO-005` | 8 input(s) newer than `31c21a7` |
-| bundle | `SEC-FIDO-006` | 7 input(s) newer than `31c21a7` |
-| bundle | `SEC-FIDO-006A` | 3 input(s) newer than `b185fc3` |
-| bundle | `SEC-FIDO-006B` | 3 input(s) newer than `b185fc3` |
-| bundle | `SEC-FIDO-006C` | 3 input(s) newer than `b185fc3` |
+| bundle | `SEC-FIDO-001` | 62 input(s) newer than `f52b720` |
+| bundle | `SEC-FIDO-002` | 7 input(s) newer than `31c21a7` |
+| bundle | `SEC-FIDO-003` | 13 input(s) newer than `31c21a7` |
+| bundle | `SEC-FIDO-004` | 7 input(s) newer than `31c21a7` |
+| bundle | `SEC-FIDO-005` | 10 input(s) newer than `31c21a7` |
+| bundle | `SEC-FIDO-006` | 8 input(s) newer than `31c21a7` |
+| bundle | `SEC-FIDO-006A` | 4 input(s) newer than `b185fc3` |
+| bundle | `SEC-FIDO-006B` | 4 input(s) newer than `b185fc3` |
+| bundle | `SEC-FIDO-006C` | 4 input(s) newer than `b185fc3` |
 | bundle | `SEC-FIDO-007` | 10 input(s) newer than `3e08f75` |
 | bundle | `SEC-FIDO-008` | 5 input(s) newer than `31c21a7` |
-| bundle | `SEC-STORE-001` | 3 input(s) newer than `982fb2f` |
-| bundle | `SEC-STORE-002` | 3 input(s) newer than `982fb2f` |
-| bundle | `SEC-STORE-003` | 3 input(s) newer than `982fb2f` |
-| bundle | `SEC-STORE-004` | 3 input(s) newer than `982fb2f` |
-| bundle | `SEC-STORE-005` | 3 input(s) newer than `982fb2f` |
-| bundle | `SEC-STORE-006` | 3 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-001` | 4 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-002` | 4 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-003` | 4 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-004` | 4 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-005` | 4 input(s) newer than `982fb2f` |
+| bundle | `SEC-STORE-006` | 4 input(s) newer than `982fb2f` |
 | bundle | `SEC-ADM-002` | no raw evidence bundle |
 | bundle | `SEC-DISP-001` | no raw evidence bundle |
 | bundle | `SEC-DISP-002` | no raw evidence bundle |
@@ -282,7 +284,7 @@ For the commit that carries this page — which is why no commit is named here: 
 
 | Artifact | Regenerated by |
 |---|---|
-| `assurance/reports/assurance-vector.md` | `python scripts/evidence_gate.py` |
+| `assurance\reports\assurance-vector.md` | `python scripts/evidence_gate.py` |
 | `docs/assurance-matrix.md` | `python scripts/matrix_gate.py` |
 | `assurance/reports/platform-assumptions.md` | `python scripts/platform_gate.py` |
 | `formal/README.md` | `python scripts/assurance_gate.py` |

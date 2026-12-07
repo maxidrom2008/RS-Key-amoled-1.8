@@ -80,7 +80,7 @@ assurance/bundle/SEC-FIDO-002.toml	formal/run-tlc.sh	16-16	# (sha256 936a2620...
 assurance/bundle/SEC-FIDO-002.toml	scripts/assurance_gate.py	103-103	TAG = re.compile(r"Refines\s+`([A-Za-z0-9]+)!([A-Za-z0-9]+)`\s+—\s+(SEC-[A-Z]+-[0-9A-Z]+)")	TAG = re.compile(r"Refines\s+`([A-Za-z0-9]+)!([A-Za-z0-9]+)`\s+—\s+(SEC-[A-Z]+-[0-9A-Z]+)")
 assurance/bundle/SEC-FIDO-002.toml	scripts/assurance_gate.py	220-222	def grep_word(files: list[pathlib.Path], word: str) -> list[str]:	return [f.name for f in files if pat.search(f.read_text(errors="ignore"))]
 assurance/bundle/SEC-FIDO-002.toml	scripts/comutate.py	904-906	# Sequential runs share the main build cache: only the patched	"CARGO_TARGET_DIR": str(root / "target"),
-assurance/bundle/SEC-FIDO-002.toml	scripts/evidence_gate.py	468-474	for path in assurance_gate.production_rust(root):	out.add(str(path.relative_to(root)))
+assurance/bundle/SEC-FIDO-002.toml	scripts/evidence_gate.py	468-474	for path in assurance_gate.production_rust(root):	out.add(path.relative_to(root).as_posix())
 assurance/bundle/SEC-FIDO-002.toml	scripts/ghost_gate.py	62-64	#: The invariant whose ghost this is. One name, because a second ghost would want	INVARIANT = "NoAuthorizationBypass"
 assurance/bundle/SEC-FIDO-002.toml	scripts/kani.sh	307-307	# shellcheck disable=SC2086 # $packages is our own list, word-splitting intended	# shellcheck disable=SC2086 # $packages is our own list, word-splitting intended
 assurance/bundle/SEC-FIDO-003.toml	crates/rsk-display/src/gates.rs	149-149	let ends_host_token = scope == PinScope::Fido && retries.is_some_and(|left| left > 0);	let ends_host_token = scope == PinScope::Fido && retries.is_some_and(|left| left > 0);

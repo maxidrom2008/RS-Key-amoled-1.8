@@ -451,8 +451,6 @@ def evidence_inputs(root, name, pid, checked, module):
     transcribes no run, and dating it against the record would be the decoration
     this module refuses everywhere else.
     """
-    # Forward-slash, repo-relative: str(Path) gives backslashes on Windows and
-    # would double-count files the f-string/TOML paths already add.
     out = set()
     if module:
         out.add(f"formal/{module}.tla")

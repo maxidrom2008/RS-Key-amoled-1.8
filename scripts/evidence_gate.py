@@ -1218,9 +1218,26 @@ def audit(root):
         path = root / ARTIFACT
         got = path.read_text(encoding="utf-8") if path.is_file() else ""
         if got != want:
+            # Diagnostic: print the exact committed-vs-rendered delta so a
+            # platform-specific divergence is visible in CI, not just "mismatch".
+            import difflib
+
+            diff = list(
+                difflib.unified_diff(
+                    got.splitlines(),
+                    want.splitlines(),
+                    fromfile=f"{ARTIFACT} (committed)",
+                    tofile=f"{ARTIFACT} (rendered)",
+                    lineterm="",
+                    n=1,
+                )
+            )
             findings.append(
                 f"{ARTIFACT} is not what the generator writes — run"
                 " `python scripts/evidence_gate.py --write` and commit the result"
+                f" [{len(got.splitlines())} committed vs {len(want.splitlines())}"
+                f" rendered lines; first 200 diff lines:]\n"
+                + "\n".join(diff[:200])
             )
 
     axes = {

@@ -971,7 +971,8 @@ def packet(root, rows):
     stale = [row for row in rows if row["vector"]["freshness"] == "stale"]
     return {
         "artifacts": [
-            (str(ARTIFACT), "python scripts/evidence_gate.py"),
+            # as_posix: the committed page must render identically on every platform.
+            (ARTIFACT.as_posix(), "python scripts/evidence_gate.py"),
             ("docs/assurance-matrix.md", "python scripts/matrix_gate.py"),
             ("assurance/reports/platform-assumptions.md", "python scripts/platform_gate.py"),
             ("formal/README.md", "python scripts/assurance_gate.py"),

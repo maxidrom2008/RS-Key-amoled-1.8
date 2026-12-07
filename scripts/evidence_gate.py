@@ -451,27 +451,29 @@ def evidence_inputs(root, name, pid, checked, module):
     transcribes no run, and dating it against the record would be the decoration
     this module refuses everywhere else.
     """
+    # Forward-slash, repo-relative: str(Path) gives backslashes on Windows and
+    # would double-count files the f-string/TOML paths already add.
     out = set()
     if module:
         out.add(f"formal/{module}.tla")
         for parent in scope_gate.ancestors(module, root / "formal"):
             out.add(f"formal/{parent}.tla")
     if checked.get(name):
-        out.add(str(run_count_gate.RECORD))
+        out.add(run_count_gate.RECORD.as_posix())
     out |= {f"formal/{cfg}" for cfg in checked.get(name, [])}
     out |= set(comutant_patch_files(root, name))
     snake = assurance_gate.snake(name)
     for path in sorted((root / "crates").glob("*/src/*kani*.rs")):
         text = path.read_text(encoding="utf-8", errors="ignore")
         if any(snake in fn for fn in assurance_gate.FN_DEF.findall(text)):
-            out.add(str(path.relative_to(root)))
+            out.add(path.relative_to(root).as_posix())
     for path in assurance_gate.production_rust(root):
         text = path.read_text(encoding="utf-8", errors="ignore")
         if any(
             tag_id == pid and tag_name == name
             for _module, tag_name, tag_id in assurance_gate.TAG.findall(text)
         ):
-            out.add(str(path.relative_to(root)))
+            out.add(path.relative_to(root).as_posix())
     return sorted(out)
 
 

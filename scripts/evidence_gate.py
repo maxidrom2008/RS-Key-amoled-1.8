@@ -178,7 +178,7 @@ def check_rows(root):
         gate_lines.split_at_comment(body)[0]
         for rel in CHECKS
         if (root / rel).is_file()
-        for _indent, body in gate_lines.logical_lines((root / rel).read_text(errors="ignore"))
+        for _indent, body in gate_lines.logical_lines((root / rel).read_text(encoding="utf-8", errors="ignore"))
     ]
 
 
@@ -205,9 +205,9 @@ def trace_data_modules(root):
     rows = check_rows(root)
     out = {}
     for tla in sorted((root / "formal").glob("*.tla")):
-        for script in sorted(set(GENERATOR.findall(tla.read_text(errors="ignore")))):
+        for script in sorted(set(GENERATOR.findall(tla.read_text(encoding="utf-8", errors="ignore")))):
             source = root / "scripts" / script
-            text = source.read_text(errors="ignore") if source.is_file() else ""
+            text = source.read_text(encoding="utf-8", errors="ignore") if source.is_file() else ""
             wired = {s for s in sessions if s in text}
             for row in rows:
                 if script in row:
@@ -462,11 +462,11 @@ def evidence_inputs(root, name, pid, checked, module):
     out |= set(comutant_patch_files(root, name))
     snake = assurance_gate.snake(name)
     for path in sorted((root / "crates").glob("*/src/*kani*.rs")):
-        text = path.read_text(errors="ignore")
+        text = path.read_text(encoding="utf-8", errors="ignore")
         if any(snake in fn for fn in assurance_gate.FN_DEF.findall(text)):
             out.add(str(path.relative_to(root)))
     for path in assurance_gate.production_rust(root):
-        text = path.read_text(errors="ignore")
+        text = path.read_text(encoding="utf-8", errors="ignore")
         if any(
             tag_id == pid and tag_name == name
             for _module, tag_name, tag_id in assurance_gate.TAG.findall(text)

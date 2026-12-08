@@ -54,12 +54,12 @@ The last cell is DERIVED, not declared: the per-crate cargo-feature closure this
 | 13 | `firmware-strict-up` | package | yes | `strict-up` | `trustzone=true` | `firmware` +`strict-up`, `rsk-fido` +`strict-up` |
 | 14 | `firmware-strict-up-pqc` | package | yes | `advertise-pqc`, `strict-up` | `trustzone=true` | `firmware` +`advertise-pqc` +`strict-up`, `rsk-fido` +`advertise-pqc` +`strict-up` |
 | 15 | `firmware-pico` | package | no | — | `trustzone=true`, `vidpid=Pico` | — |
-| 16 | `firmware-display` | package | yes | `display` | `trustzone=true`, `flashSize=16M`, `ledKind=none` | `firmware` +`display`, `rsk-bip39` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
-| 17 | `firmware-display-v2` | package | no | `display` | `trustzone=true`, `flashSize=16M`, `ledKind=none`, `tpChip=cst3530` | `firmware` +`display`, `rsk-bip39` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
+| 16 | `firmware-display` | package | yes | `display` | `trustzone=true`, `flashSize=16M`, `ledKind=none` | `firmware` +`display`, `rsk-bip39` (added), `rsk-co5300` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
+| 17 | `firmware-display-v2` | package | no | `display` | `trustzone=true`, `flashSize=16M`, `ledKind=none`, `tpChip=cst3530` | `firmware` +`display`, `rsk-bip39` (added), `rsk-co5300` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
 | 18 | `firmware-2mb` | package | yes | — | `trustzone=true`, `flashSize=2M`, `kvmain=896K` | — |
 | 19 | `firmware-16mb` | package | yes | — | `trustzone=true`, `flashSize=16M` | — |
 | 20 | `firmware-romu` | package | yes | — | `trustzone=true`, `board=romu` | — |
-| 21 | `firmware-waveshare-amoled-18` | package | no | `display` | `trustzone=true`, `board=waveshare-amoled-18` | `firmware` +`display`, `rsk-bip39` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
+| 21 | `firmware-waveshare-amoled-18` | package | no | `display` | `trustzone=true`, `board=waveshare-amoled-18` | `firmware` +`display`, `rsk-bip39` (added), `rsk-co5300` (added), `rsk-device` +`display`, `rsk-display` (added), `rsk-slip39` (added), `rsk-ui` (added) |
 | 22 | `firmware-strict-config` | package | yes | `strict-config` | `trustzone=true` | `firmware` +`strict-config`, `rsk-device` +`strict-config`, `rsk-fido` +`strict-config`, `rsk-mgmt` +`strict-config`, `rsk-otp` +`strict-config`, `rsk-vendor` +`strict-config`, `NS:firmware-ns` +`strict-config`, `NS:rsk-otp` +`strict-config` |
 | 23 | `keygen-bench` | feature | n/a | `keygen-bench` | `trustzone=true` | `firmware` +`keygen-bench` |
 | 24 | `core1-stats` | feature | n/a | `core1-stats` | `trustzone=true` | `firmware` +`core1-stats` |

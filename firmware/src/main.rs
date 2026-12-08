@@ -237,7 +237,9 @@ const BUILD_WAKE_ACTIVE_HIGH: bool = env_u16(env!("PK_WAKE_ACTIVE_HIGH")) != 0;
 
 // The wake button must not collide with the LCD/touch GPIOs (10..=18) the display build
 // already drives — catch a bad `WAKE_PIN` at compile time rather than double-claim a pad.
-#[cfg(feature = "display")]
+// The CO5300 board drives a different set (10..=14 QSPI + 5/9/15/16/17), so this
+// ST7789-range check is replaced by the collision block below for that board.
+#[cfg(all(feature = "display", not(display_panel = "co5300")))]
 const _: () = assert!(
     !BUILD_WAKE_ENABLED || BUILD_WAKE_PIN < 10 || BUILD_WAKE_PIN > 18,
     "WAKE_PIN collides with an LCD/touch GPIO (10..=18) owned by the display build"
@@ -262,7 +264,7 @@ const _: () = assert!(
 );
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_CS: u8 = env_u16(env!("PK_DISPLAY_CS")) as u8;
-#[cfg(feature = "display")]
+#[cfg(all(feature = "display", not(display_panel = "co5300")))]
 const BUILD_DISPLAY_DC: u8 = env_u16(env!("PK_DISPLAY_DC")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_RST: u8 = env_u16(env!("PK_DISPLAY_RST")) as u8;
@@ -276,9 +278,9 @@ const BUILD_DISPLAY_BL_PWM_CHANNEL: u8 = env_u16(env!("PK_DISPLAY_BL_PWM_CHANNEL
 const BUILD_DISPLAY_TP_RST: u8 = env_u16(env!("PK_DISPLAY_TP_RST")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_I2C_FREQ_HZ: u32 = env_u32(env!("PK_DISPLAY_I2C_FREQ_HZ"));
-#[cfg(feature = "display")]
+#[cfg(all(feature = "display", not(display_panel = "co5300")))]
 pub(crate) const BUILD_DISPLAY_INVERT_COLORS: bool = env_u16(env!("PK_DISPLAY_INVERT_COLORS")) != 0;
-#[cfg(feature = "display")]
+#[cfg(all(feature = "display", not(display_panel = "co5300")))]
 pub(crate) const BUILD_DISPLAY_COLOR_ORDER: u8 = env_u16(env!("PK_DISPLAY_COLOR_ORDER")) as u8;
 
 // Display control GPIOs are board-configurable and claimed via AnyPin::steal
@@ -286,6 +288,7 @@ pub(crate) const BUILD_DISPLAY_COLOR_ORDER: u8 = env_u16(env!("PK_DISPLAY_COLOR_
 // Reject a pad owned by two drivers at compile time (no runtime guard).
 #[cfg(feature = "display")]
 const _: () = {
+    #[cfg(not(display_panel = "co5300"))]
     const DISPLAY_CTLS: &[u8] = &[
         BUILD_DISPLAY_CS,
         BUILD_DISPLAY_DC,
@@ -293,8 +296,19 @@ const _: () = {
         BUILD_DISPLAY_TP_RST,
         BUILD_DISPLAY_BL_PIN,
     ];
-    // Pins the panel's hard-wired PIO serial link (10/11) and I2C1 (6/7) own.
+    #[cfg(display_panel = "co5300")]
+    const DISPLAY_CTLS: &[u8] = &[
+        BUILD_DISPLAY_CS,
+        BUILD_DISPLAY_RST,
+        BUILD_DISPLAY_TP_RST,
+        BUILD_DISPLAY_BL_PIN,
+    ];
+    // Pins the panel's hard-wired PIO serial link and I2C1 (6/7) own. ST7789:
+    // 10/11. CO5300: 10 (SCLK) + 11-14 (DIO0-3).
+    #[cfg(not(display_panel = "co5300"))]
     const HW_PINS: &[u8] = &[10, 11, 6, 7];
+    #[cfg(display_panel = "co5300")]
+    const HW_PINS: &[u8] = &[10, 11, 12, 13, 14, 6, 7];
 
     const fn contains(hay: &[u8], needle: u8) -> bool {
         let mut i = 0;
@@ -919,7 +933,7 @@ async fn main(spawner: Spawner) {
     let phy = _phy;
     let rng_ref = RNG_CELL.init(RefCell::new(rng));
 
-    let device_release: u16 = 0x0BF7;
+    let device_release: u16 = 0x0BF8;
 
     {
         let (manufacturer, product) = if usb_vid == YUBICO_VID {
@@ -1174,11 +1188,25 @@ async fn main(spawner: Spawner) {
         let Pio {
             mut common, sm0, ..
         } = Pio::new(p.PIO0, Irqs);
+        #[cfg(not(display_panel = "co5300"))]
         let spi = display::PioDisplayTx::new(
             &mut common,
             sm0,
             p.PIN_10,
             p.PIN_11,
+            p.DMA_CH0,
+            Irqs,
+            BUILD_DISPLAY_SPI_FREQ_HZ,
+        );
+        #[cfg(display_panel = "co5300")]
+        let qspi = display::QspiDisplayTx::new(
+            &mut common,
+            sm0,
+            p.PIN_10,
+            p.PIN_11,
+            p.PIN_12,
+            p.PIN_13,
+            p.PIN_14,
             p.DMA_CH0,
             Irqs,
             BUILD_DISPLAY_SPI_FREQ_HZ,
@@ -1193,6 +1221,7 @@ async fn main(spawner: Spawner) {
             unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_CS) },
             Level::High,
         );
+        #[cfg(not(display_panel = "co5300"))]
         let dc = Output::new(
             // SAFETY: a board-config panel pin that `main` hands to no other driver.
             unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_DC) },
@@ -1253,10 +1282,18 @@ async fn main(spawner: Spawner) {
             Level::High,
         );
 
+        #[cfg(not(display_panel = "co5300"))]
         let panel = display::PanelHw {
             spi,
             cs,
             dc,
+            rst,
+            bl,
+        };
+        #[cfg(display_panel = "co5300")]
+        let panel = display::PanelHw {
+            qspi,
+            cs,
             rst,
             bl,
         };

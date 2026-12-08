@@ -12,6 +12,7 @@
 
 use core::cell::RefCell;
 
+#[cfg(not(display_panel = "co5300"))]
 use display_panel::{ColorInversion, ColorOrder};
 use embassy_rp::gpio::{Input, Output};
 use embassy_rp::i2c::{Blocking as I2cBlocking, I2c};
@@ -28,10 +29,17 @@ use rsk_rsa::RsaKey;
 use crate::flash_storage::FlashStorage;
 use crate::handler::FidoRng;
 
+#[cfg(not(display_panel = "co5300"))]
 #[path = "display_panel.rs"]
 mod display_panel;
+#[cfg(display_panel = "co5300")]
+#[path = "display_panel_co5300.rs"]
+mod display_panel;
 use display_panel::Panel;
+#[cfg(not(display_panel = "co5300"))]
 pub(crate) use display_panel::PioDisplayTx;
+#[cfg(display_panel = "co5300")]
+pub(crate) use display_panel::QspiDisplayTx;
 
 pub use rsk_display::{DeviceInfo, DeviceKeys, UI_YIELD_FLOOR_MS, piv_ref_title};
 
@@ -61,10 +69,23 @@ pub type Parked = rsk_display::Parked<'static, FlashStorage, FidoRng>;
 
 /// The panel's SPI bus + control pins, bundled so `main` stays
 /// within embassy's argument cap when it hands the peripherals over.
+#[cfg(not(display_panel = "co5300"))]
 pub struct PanelHw {
     pub spi: PioDisplayTx,
     pub cs: Output<'static>,
     pub dc: Output<'static>,
+    pub rst: Output<'static>,
+    /// GPIO16 backlight, driven as PWM for brightness (constructed at zero duty so
+    /// the panel stays dark through init — no white flash).
+    pub bl: Pwm<'static>,
+}
+
+/// The CO5300 panel's QSPI bus + control pins. No DC line (QSPI carries the
+/// command in-band).
+#[cfg(display_panel = "co5300")]
+pub struct PanelHw {
+    pub qspi: QspiDisplayTx,
+    pub cs: Output<'static>,
     pub rst: Output<'static>,
     /// GPIO16 backlight, driven as PWM for brightness (constructed at zero duty so
     /// the panel stays dark through init — no white flash).
@@ -287,10 +308,18 @@ pub fn build(
     rng: &'static RefCell<FidoRng>,
     wake_btn: Option<(Input<'static>, bool)>,
 ) -> Ui {
+    #[cfg(not(display_panel = "co5300"))]
     let PanelHw {
         spi,
         cs,
         dc,
+        rst,
+        bl,
+    } = panel;
+    #[cfg(display_panel = "co5300")]
+    let PanelHw {
+        qspi,
+        cs,
         rst,
         bl,
     } = panel;
@@ -299,23 +328,31 @@ pub fn build(
         rst: mut tp_rst,
     } = touch;
 
-    // ST7789 240x320 portrait. Inversion and color order from board config.
-    let invert = if crate::BUILD_DISPLAY_INVERT_COLORS {
-        ColorInversion::Inverted
-    } else {
-        ColorInversion::Normal
-    };
-    let color_order = match crate::BUILD_DISPLAY_COLOR_ORDER {
-        1 => ColorOrder::Bgr,
-        _ => ColorOrder::Rgb,
-    };
     let mut damage_key_bytes = [0u8; 16];
     rsk_sdk::Rng::fill(&mut *rng.borrow_mut(), &mut damage_key_bytes);
     let damage_key = [
         u64::from_le_bytes(damage_key_bytes[..8].try_into().unwrap()),
         u64::from_le_bytes(damage_key_bytes[8..].try_into().unwrap()),
     ];
+
+    // ST7789 240x320 portrait. Inversion and color order from board config.
+    #[cfg(not(display_panel = "co5300"))]
+    let invert = if crate::BUILD_DISPLAY_INVERT_COLORS {
+        ColorInversion::Inverted
+    } else {
+        ColorInversion::Normal
+    };
+    #[cfg(not(display_panel = "co5300"))]
+    let color_order = match crate::BUILD_DISPLAY_COLOR_ORDER {
+        1 => ColorOrder::Bgr,
+        _ => ColorOrder::Rgb,
+    };
+    #[cfg(not(display_panel = "co5300"))]
     let panel = Panel::new(spi, cs, dc, rst, damage_key, invert, color_order);
+    // CO5300: the 240x320 scene mapped onto the 368x448 panel (X+16). Init is
+    // fixed — the panel ships non-inverted RGB565, so no inversion/order knobs.
+    #[cfg(display_panel = "co5300")]
+    let panel = Panel::new(qspi, cs, rst, damage_key);
 
     // CST328 reset pulse (high → low → high), then normal reporting mode. The
     // CST3530 wants the same pulse (10 ms low, 50 ms high by its BSP) and needs no

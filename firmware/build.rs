@@ -660,6 +660,17 @@ fn main() {
             "cargo:rustc-check-cfg=cfg(display_tp, values(\"cst328\", \"cst3530\", \"cst820\"))"
         );
     }
+    // Which panel driver the `display` build compiles: the QSPI board (CO5300
+    // AMOLED) or the SPI board (ST7789 LCD). The same `qspi_sclk` key that
+    // selects the QSPI pin set above picks the driver, so a board file can never
+    // end up with one board's pins and the other's transport.
+    {
+        let panel = if qspi_cfg.is_some() { "co5300" } else { "st7789" };
+        println!("cargo:rustc-cfg=display_panel=\"{panel}\"");
+        println!(
+            "cargo:rustc-check-cfg=cfg(display_panel, values(\"st7789\", \"co5300\"))"
+        );
+    }
 
     // Display knobs flow from `board.toml`/env var into PK_DISPLAY_*; any change
     // lets `env!("PK_DISPLAY_*")` go stale and bake the wrong pins into the

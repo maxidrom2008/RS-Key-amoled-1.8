@@ -1025,6 +1025,7 @@ dependencies = [
  "rp-pac",
  "rsk-bench",
  "rsk-bip39",
+ "rsk-co5300",
  "rsk-crypto",
  "rsk-devconf",
  "rsk-device",
@@ -1990,6 +1991,10 @@ dependencies = [
  "rsk-crypto",
  "rsk-secret",
 ]
+
+[[package]]
+name = "rsk-co5300"
+version = "0.1.0"
 
 [[package]]
 name = "rsk-crypto"

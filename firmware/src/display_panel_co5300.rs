@@ -218,8 +218,7 @@ impl Panel {
     /// CASET / RASET / RAMWR, each its own transaction (the demo toggles CS per
     /// register). X edges shift by [`rsk_co5300::WINDOW_OFFSET_X`].
     fn begin_window(&mut self, rect: rsk_ui::Rect) {
-        let (caset, raset) =
-            rsk_co5300::window_params(rect.x, rect.y, rect.w, rect.h);
+        let (caset, raset) = rsk_co5300::window_params(rect.x, rect.y, rect.w, rect.h);
         self.register_write(rsk_co5300::REG_CASET, &caset, Duration::ZERO);
         self.register_write(rsk_co5300::REG_RASET, &raset, Duration::ZERO);
         self.register_write(rsk_co5300::REG_RAMWR, &[], Duration::ZERO);

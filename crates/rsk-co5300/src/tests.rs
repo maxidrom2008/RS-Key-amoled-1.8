@@ -38,10 +38,7 @@ fn pack_nibbles_known_vectors() {
     // 0x80: only bit 7 set → it lands in the first word's bit 28.
     assert_eq!(pack_nibbles(0x80), [0x1000_0000, 0, 0, 0]);
     // 0xFF: every pair is 0b11 → every word is 0x11 << 24.
-    assert_eq!(
-        pack_nibbles(0xFF),
-        [0x1100_0000; 4],
-    );
+    assert_eq!(pack_nibbles(0xFF), [0x1100_0000; 4],);
 }
 
 #[test]

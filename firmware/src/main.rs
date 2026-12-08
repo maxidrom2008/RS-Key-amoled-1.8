@@ -1291,12 +1291,7 @@ async fn main(spawner: Spawner) {
             bl,
         };
         #[cfg(display_panel = "co5300")]
-        let panel = display::PanelHw {
-            qspi,
-            cs,
-            rst,
-            bl,
-        };
+        let panel = display::PanelHw { qspi, cs, rst, bl };
         let touch = display::TouchHw { i2c, rst: tp_rst };
         let info = display::DeviceInfo {
             version: device_release,

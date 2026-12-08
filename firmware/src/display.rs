@@ -317,12 +317,7 @@ pub fn build(
         bl,
     } = panel;
     #[cfg(display_panel = "co5300")]
-    let PanelHw {
-        qspi,
-        cs,
-        rst,
-        bl,
-    } = panel;
+    let PanelHw { qspi, cs, rst, bl } = panel;
     let TouchHw {
         i2c,
         rst: mut tp_rst,

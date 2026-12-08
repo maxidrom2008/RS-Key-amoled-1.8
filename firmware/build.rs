@@ -665,11 +665,13 @@ fn main() {
     // selects the QSPI pin set above picks the driver, so a board file can never
     // end up with one board's pins and the other's transport.
     {
-        let panel = if qspi_cfg.is_some() { "co5300" } else { "st7789" };
+        let panel = if qspi_cfg.is_some() {
+            "co5300"
+        } else {
+            "st7789"
+        };
         println!("cargo:rustc-cfg=display_panel=\"{panel}\"");
-        println!(
-            "cargo:rustc-check-cfg=cfg(display_panel, values(\"st7789\", \"co5300\"))"
-        );
+        println!("cargo:rustc-check-cfg=cfg(display_panel, values(\"st7789\", \"co5300\"))");
     }
 
     // Display knobs flow from `board.toml`/env var into PK_DISPLAY_*; any change

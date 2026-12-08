@@ -58,6 +58,13 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   `rerun-if-env-changed` declarations; the macro-expanded reads it replaces
   were invisible to the gate.
 
+### Security
+
+- **tui: serde_json 1.0.150 → 1.0.157.** RUSTSEC-2026-0649 (RawValue
+  deserialization from a map skips JSON validation) and RUSTSEC-2026-0650
+  (parsing `Value` from untrusted input can overflow the stack) both fixed in
+  1.0.157; the `cargo-audit (tui SCA)` row failed on them from 2026-12-06.
+
 ## [0.5.0] - 2026-12-03
 
 <!-- @increase-anti-rollback-epoch{"reason": "Older firmware can restore the vendor PIN bypass, P-521 signing defect and weak RSA prime generation."} -->

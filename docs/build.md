@@ -146,7 +146,7 @@ overrides `[display].tp_chip`.
 | `PK_DISPLAY_SPI_FREQ_HZ` | `80000000` | Panel PIO serial clock. The firmware requires half its fixed 160 MHz system clock. |
 | `PK_DISPLAY_CS`, `PK_DISPLAY_DC`, `PK_DISPLAY_RST` | `13`, `14`, `15` | Panel control GPIOs |
 | `PK_DISPLAY_BL_PIN`, `PK_DISPLAY_BL_PWM_SLICE`, `PK_DISPLAY_BL_PWM_CHANNEL` | `16`, `0`, `0` | Backlight GPIO, PWM slice and channel. Use a supported tuple from the board wiring. |
-| `DISPLAY_TP_CHIP` | `cst328` | Use `cst328` for Waveshare V1 or `cst3530` for V2. |
+| `DISPLAY_TP_CHIP` | `cst328` | Use `cst328` for Waveshare V1, `cst3530` for V2, or `cst820` for the RP2350-Touch-AMOLED-1.8. |
 | `PK_DISPLAY_TP_RST`, `PK_DISPLAY_I2C_FREQ_HZ` | `17`, `400000` | Touch controller reset GPIO and I²C clock |
 | `PK_DISPLAY_INVERT_COLORS`, `PK_DISPLAY_COLOR_ORDER` | `1`, `0` | Panel color inversion and RGB/BGR selection. `1` selects inversion or BGR, respectively. |
 

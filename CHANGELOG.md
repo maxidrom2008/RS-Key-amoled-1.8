@@ -49,6 +49,13 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 - **bcdDevice → 0x0BF7.** The waveshare-amoled-18 board table and its
   QSPI pin plumbing in firmware/build.rs are build inputs that reach the
   image, so the counter moves with them; existing boards keep their behaviour.
+- **CO5300 QSPI-PIO panel driver** for the waveshare-amoled-18 board.
+  `crates/rsk-co5300` carries the wire format — window addressing, the PIO
+  nibble packing, RGB565 conversion — with host tests; the firmware driver in
+  `firmware/src/display_panel_co5300.rs` drives the 368×448 panel over 4-bit
+  QSPI (PIO TX-only + DMA), and `firmware/src/display.rs` selects it by board.
+  **bcdDevice → 0x0BF9** (0x0BF8 for the driver, +1 for the rustfmt pass that
+  followed it; bcdDevice counts builds, not just behaviour changes).
 
 ### Fixed
 

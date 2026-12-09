@@ -9,7 +9,7 @@
 //! stream. Commands, addresses and the RAMWR arming word go through the FIFO as
 //! packed nibble words; pixels go through DMA as raw RGB565 bytes. The wire
 //! format lives in [`rsk_co5300`]; this file is the state machine, the reset
-//! timings and the damage-driven band transfer, mirroring `display_panel.rs`.
+//! timings and the damage-driven band transfer.
 
 use core::convert::Infallible;
 
@@ -43,7 +43,8 @@ const NO_HOLD: Duration = Duration::from_ticks(0);
 /// TX-only 4-wire QSPI PIO transport. The vendor program shifts one nibble per
 /// SCLK period: `out pins, 4` drives the four data lines with SCLK low, `nop
 /// side 1` raises SCLK. Two instructions per nibble at divider 1, so the wire
-/// rate is clk_sys/2 — the same ratio [`super::display`] asserts for ST7789.
+/// rate is clk_sys/2 — the ratio [`super::display`] asserts via
+/// `BUILD_DISPLAY_SYS_CLOCK_HZ`.
 pub(crate) struct QspiDisplayTx {
     sm: StateMachine<'static, PIO0, 0>,
     dma: Channel<'static>,

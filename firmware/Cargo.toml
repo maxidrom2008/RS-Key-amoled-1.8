@@ -45,7 +45,7 @@ rsk-device = { workspace = true }
 rsk-store = { workspace = true }
 rsk-led = { workspace = true }
 # The display-only UI model and rendering vocabulary stay out of standard keys.
-# The firmware owns the ST7789 panel and its PIO transport.
+# The firmware owns the CO5300 panel and its PIO/QSPI transport.
 rsk-ui = { workspace = true, optional = true }
 # The trusted display's flow; the board's panel/touch/hooks are in `display.rs`.
 rsk-display = { workspace = true, optional = true }
@@ -166,7 +166,7 @@ largeblob-ext = ["rsk-fido/largeblob-ext"]
 # runtime flash flag EF_HARDENED. Build the strict image `--features
 # strict-config`; ship it as the `firmware-strict-config` release flavor.
 strict-config = ["rsk-mgmt/strict-config", "rsk-fido/strict-config", "rsk-otp/strict-config", "rsk-vendor/strict-config", "rsk-device/strict-config", "rsk-display?/strict-config"]
-# Trusted-display build for a screen+touch board (Waveshare RP2350-Touch-LCD-2.8):
+# Trusted-display build for a screen+touch board (Waveshare RP2350-Touch-AMOLED-1.8):
 # on-screen Approve/Deny showing the relying party, on-device PIN entry, lock, and
 # settings. OFF by default and entirely `dep:`-gated, so a standard key without a
 # screen compiles NONE of it — the shipped image is byte-identical (the gate

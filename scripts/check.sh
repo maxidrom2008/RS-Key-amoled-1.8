@@ -393,8 +393,7 @@ fuzz_targets_are_alive() {
 run "workflow lint"            actionlint -no-color -oneline
 run "fmt"                      cargo fmt --all --check
 # `BOARD` because `rsk-wipe`'s build script refuses to guess a flash size (see
-# the rsk-wipe steps below); `waveshare-one` is the reference board, whose
-# values are the same defaults every other knob falls back to.
+# the rsk-wipe steps below); `waveshare-amoled-18` is the only shipped board.
 run "TrustZone image" bash scripts/build.sh
 export RSK_TZ_IMPLIB="$PWD/target/trustzone/ns-import.a"
 export RSK_TZ_NS_MEMORY="$PWD/target/trustzone/nonsecure-memory.x"
@@ -402,7 +401,7 @@ export RSK_TZ_SECURE_MEMORY="$PWD/target/trustzone/secure-memory.x"
 export RSK_TZ_STAGE=import
 
 run "clippy (embedded)"        cargo clippy --workspace --exclude firmware --exclude firmware-ns --exclude rsk-wipe -- -D warnings
-run "clippy (S/wipe)"          env BOARD=waveshare-one cargo clippy -p firmware -p rsk-wipe -- -D warnings # roster: scoped
+run "clippy (S/wipe)"          env BOARD=waveshare-amoled-18 cargo clippy -p firmware -p rsk-wipe -- -D warnings # roster: scoped
 run "clippy (NS)"              cargo clippy -p firmware-ns -- -D warnings # roster: scoped
 # Every host row below selects the same way: the whole workspace less the three
 # device binaries outside `crates/`. `firmware`, `firmware-ns` and `rsk-wipe` are
@@ -501,8 +500,8 @@ run "rustdoc (host private)"   env RUSTDOCFLAGS="-D warnings" cargo doc --worksp
 # rsk-wipe refuses to guess a flash size, `LED_KIND=none` because `--all-features`
 # turns on `display`, whose compile_error guard demands it. rsk-wipe declares no
 # features, so only the firmware needs the second permutation.
-run "rustdoc (embedded)"       env BOARD=waveshare-one RUSTDOCFLAGS="-D warnings" cargo doc -p firmware -p rsk-wipe --no-deps
-run "rustdoc (firmware all-feat)" env BOARD=waveshare-one LED_KIND=none RUSTDOCFLAGS="-D warnings" cargo doc -p firmware --no-deps --all-features
+run "rustdoc (embedded)"       env BOARD=waveshare-amoled-18 RUSTDOCFLAGS="-D warnings" cargo doc -p firmware -p rsk-wipe --no-deps
+run "rustdoc (firmware all-feat)" env BOARD=waveshare-amoled-18 LED_KIND=none RUSTDOCFLAGS="-D warnings" cargo doc -p firmware --no-deps --all-features
 run "rustdoc (tui)"            nix develop .#tui -c env RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path tools/tui/Cargo.toml --no-deps --target "$HOST"
 run "rustdoc (emu)"            env RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path tools/emu/Cargo.toml --no-deps --target "$HOST"
 # `--bins` is load-bearing: cargo-fuzz writes `doc = false` on every target, so
@@ -636,17 +635,15 @@ run "partition table fences the store (16M)" partition_table_fences_the_store
 # column says so in as many words. It does not make the `SEC-DISP-*` rows
 # `covered`: this compiles the shipped image, and their EVIDENCE is still
 # produced at 4 MB.
-run "build firmware (display V2)" env LED_KIND=none FLASH_SIZE=16M DISPLAY_TP_CHIP=cst3530 bash scripts/build.sh --features display
-run "firmware stack floor (display V2)" display_stack_floor
-run "build firmware (display)" env LED_KIND=none FLASH_SIZE=16M DISPLAY_TP_CHIP=cst328 bash scripts/build.sh --features display
+run "build firmware (display)" env LED_KIND=none FLASH_SIZE=16M BOARD=waveshare-amoled-18 bash scripts/build.sh --features display
 run "firmware stack floor (display)" display_stack_floor
 # Machine-checked "no size cost for keys without a screen": the display UI crate
 # and its driver stack must be absent from the DEFAULT firmware dependency tree, so
 # a standard key can not pull any of the screen code in.
 run "display code absent from default image" sh -c '
   if ! out=$(cargo tree -p firmware -e normal 2>&1); then echo "$out"; exit 1; fi
-  if printf "%s\n" "$out" | grep -qE "rsk-ui|rsk-bip39|rsk-slip39|mipidsi"; then
-    echo "FAIL: display code (rsk-ui/rsk-bip39/rsk-slip39/mipidsi) leaked into the default (no-display) firmware image"; exit 1
+  if printf "%s\n" "$out" | grep -qE "rsk-ui|rsk-bip39|rsk-slip39"; then
+    echo "FAIL: display code (rsk-ui/rsk-bip39/rsk-slip39) leaked into the default (no-display) firmware image"; exit 1
   fi'
 # The test build: no BOOTSEL presence, so the automated suites don't hang on a touch.
 run "build firmware (test, --features no-touch)" bash scripts/build.sh --features no-touch

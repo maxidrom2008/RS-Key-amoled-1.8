@@ -33,7 +33,7 @@ Relative paths are resolved from the calling directory. S and NS use separate
 Cargo directories under that output; combined.elf and combined.uf2 are final.
 
 Examples (inside nix develop):
-  BOARD=waveshare-one scripts/build.sh --features strong-pin,strict-config
+  BOARD=waveshare-amoled-18 scripts/build.sh --features strong-pin,strict-config
   FEATURES=strong-pin scripts/build.sh -F advertise-pqc --offline --jobs 4
   scripts/build.sh --config 'build.jobs=4' --target-dir /tmp/rs-key-build
 EOF

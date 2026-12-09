@@ -78,18 +78,14 @@ let
     "WAKE_ACTIVE_HIGH"
     "FAKE_MKEK"
     "FAKE_DEVK"
-    "DISPLAY_TP_CHIP"
     "PK_DISPLAY_SPI_FREQ_HZ"
     "PK_DISPLAY_CS"
-    "PK_DISPLAY_DC"
     "PK_DISPLAY_RST"
     "PK_DISPLAY_BL_PIN"
     "PK_DISPLAY_BL_PWM_SLICE"
     "PK_DISPLAY_BL_PWM_CHANNEL"
     "PK_DISPLAY_TP_RST"
     "PK_DISPLAY_I2C_FREQ_HZ"
-    "PK_DISPLAY_INVERT_COLORS"
-    "PK_DISPLAY_COLOR_ORDER"
   ];
 
   # Whole workspace minus build/VCS dirs (Cargo.lock + every crate source).
@@ -134,7 +130,6 @@ let
       presencePin ? null, # BOOTSEL or GPIO 0..=29
       fakeMkek ? null, # 64 hex — TEST builds only
       fakeDevk ? null, # 64 hex — TEST builds only
-      tpChip ? null, # cst328 (V1) | cst3530 (V2)
     }:
     let
       # Non-null knobs become build-time env vars build.rs reads; each is part
@@ -153,7 +148,6 @@ let
         PRESENCE_PIN = if presencePin == null then null else toString presencePin;
         FAKE_MKEK = fakeMkek;
         FAKE_DEVK = fakeDevk;
-        DISPLAY_TP_CHIP = tpChip;
       };
       knobEnv = lib.mapAttrs (_: toString) (
         (lib.filterAttrs (_: v: v != null) (lib.genAttrs firmwareKnobs (k: envOr k null)))
@@ -357,28 +351,13 @@ in
       name = "firmware-pico";
       vidpid = "Pico";
     };
-    # Trusted-display flavor for the Waveshare RP2350-Touch-LCD-2.8: 16 MB flash,
-    # and the ST7789 panel is the status indicator instead of an addressable LED
-    # (LED_KIND=none), which also frees GPIO16 for the backlight. Experimental;
-    # the panel is HW-verified (Phase 1), so it now ships in the signed release.
+    # Trusted-display flavor for the Waveshare RP2350-Touch-AMOLED-1.8: 16 MB
+    # flash, and the CO5300 panel is the status indicator instead of an
+    # addressable LED (LED_KIND=none), which also frees GPIO16 for the backlight.
     firmware-display = mkFirmware {
       name = "firmware-display";
       flashSize = "16M";
       ledKind = "none";
-      cargoFlags = [
-        "--features"
-        "display"
-      ];
-    };
-    # The same trusted-display build for the **V2 revision** of that board, whose
-    # touch controller is a CST3530 rather than the V1's CST328. Only the touch
-    # driver changes: with the wrong one the panel draws and nothing responds, so
-    # the two can not share an image.
-    firmware-display-v2 = mkFirmware {
-      name = "firmware-display-v2";
-      flashSize = "16M";
-      ledKind = "none";
-      tpChip = "cst3530";
       cargoFlags = [
         "--features"
         "display"
@@ -398,10 +377,6 @@ in
     firmware-16mb = mkFirmware {
       name = "firmware-16mb";
       flashSize = "16M";
-    };
-    firmware-romu = mkFirmware {
-      name = "firmware-romu";
-      board = "romu";
     };
     firmware-waveshare-amoled-18 = mkFirmware {
       name = "firmware-waveshare-amoled-18";

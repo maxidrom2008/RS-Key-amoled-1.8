@@ -2636,7 +2636,7 @@ def render(root, registered=None, dated=None):
         "",
         f"{len(accepted)} rows accept a risk rather than discharging it, and an"
         " accepted risk that is not published is a decision only this file knows"
-        f" about. `{LIMITATIONS}` is where the project publishes them; a row the"
+        f" about. `{LIMITATIONS.as_posix()}` is where the project publishes them; a row the"
         " page names pins the section back, and the pin and the page must agree"
         " about which section that is.",
         "",
@@ -2648,7 +2648,7 @@ def render(root, registered=None, dated=None):
         anchor = ref.partition("#")[2]
         out.append(
             f"| `{name}` | "
-            + (f"[{cell(headings.get(anchor, anchor))}](../../{LIMITATIONS}#{anchor})"
+            + (f"[{cell(headings.get(anchor, anchor))}](../../{LIMITATIONS.as_posix()}#{anchor})"
                if ref else "**not published there**")
             + " |"
         )

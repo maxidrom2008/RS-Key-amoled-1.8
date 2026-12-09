@@ -181,15 +181,15 @@ That price is worth stating for the `unsafe` rows, because the input is a whole 
 
 ## Where the accepted risks are published
 
-5 rows accept a risk rather than discharging it, and an accepted risk that is not published is a decision only this file knows about. `docs\limitations.md` is where the project publishes them; a row the page names pins the section back, and the pin and the page must agree about which section that is.
+5 rows accept a risk rather than discharging it, and an accepted risk that is not published is a decision only this file knows about. `docs/limitations.md` is where the project publishes them; a row the page names pins the section back, and the pin and the page must agree about which section that is.
 
 | ID | Published as |
 |---|---|
-| `PLAT-BUILD-005` | [Cryptography](../../docs\limitations.md#cryptography) |
-| `PLAT-CRYPTO-002` | [Cryptography](../../docs\limitations.md#cryptography) |
+| `PLAT-BUILD-005` | [Cryptography](../../docs/limitations.md#cryptography) |
+| `PLAT-CRYPTO-002` | [Cryptography](../../docs/limitations.md#cryptography) |
 | `PLAT-MODEL-008` | **not published there** |
 | `PLAT-MODEL-014` | **not published there** |
-| `PLAT-TRNG-003` | [Hardware / physical](../../docs\limitations.md#hardware--physical) |
+| `PLAT-TRNG-003` | [Hardware / physical](../../docs/limitations.md#hardware--physical) |
 
 The 2 unpublished rows are model OVER-APPROXIMATIONS whose discharge route reads `nothing to run`, and that page opens by saying it covers feature and hardware gaps. An anchor minted for them would publish a proof-scope note as a user-facing limitation, so the status word is what is carrying two different things here, and splitting it is a decision and not a generated table's.
 

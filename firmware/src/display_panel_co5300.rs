@@ -35,6 +35,11 @@ use embedded_graphics::{
 const DIRECT_CHUNK_BYTES: usize = rsk_ui::PANEL_W as usize * 2;
 const SOLID_CHUNK_BYTES: usize = DIRECT_CHUNK_BYTES * 2;
 
+/// Zero hold for [`Panel::register_write`]: the transaction still flushes and
+/// CS still toggles, there is simply no wait between them. embassy-time's
+/// `Duration` has no `ZERO` constant.
+const NO_HOLD: Duration = Duration::from_ticks(0);
+
 /// TX-only 4-wire QSPI PIO transport. The vendor program shifts one nibble per
 /// SCLK period: `out pins, 4` drives the four data lines with SCLK low, `nop
 /// side 1` raises SCLK. Two instructions per nibble at divider 1, so the wire
@@ -204,24 +209,24 @@ impl Panel {
         block_for(Duration::from_millis(300));
 
         self.register_write(0x11, &[], Duration::from_millis(120)); // Sleep Out
-        self.register_write(0xC4, &[0x80], Duration::ZERO);
-        self.register_write(0x44, &[0x01, 0xD7], Duration::ZERO);
-        self.register_write(0x35, &[0x00], Duration::ZERO);
+        self.register_write(0xC4, &[0x80], NO_HOLD);
+        self.register_write(0x44, &[0x01, 0xD7], NO_HOLD);
+        self.register_write(0x35, &[0x00], NO_HOLD);
         self.register_write(0x53, &[0x20], Duration::from_millis(10));
         self.register_write(0x29, &[], Duration::from_millis(10)); // Display On
-        self.register_write(0x51, &[0xA0], Duration::ZERO); // brightness
-        self.register_write(0x20, &[], Duration::ZERO); // inversion off
-        self.register_write(0x36, &[0x00], Duration::ZERO); // MADCTL: RGB, portrait
-        self.register_write(0x3A, &[0x05], Duration::ZERO); // RGB565
+        self.register_write(0x51, &[0xA0], NO_HOLD); // brightness
+        self.register_write(0x20, &[], NO_HOLD); // inversion off
+        self.register_write(0x36, &[0x00], NO_HOLD); // MADCTL: RGB, portrait
+        self.register_write(0x3A, &[0x05], NO_HOLD); // RGB565
     }
 
     /// CASET / RASET / RAMWR, each its own transaction (the demo toggles CS per
     /// register). X edges shift by [`rsk_co5300::WINDOW_OFFSET_X`].
     fn begin_window(&mut self, rect: rsk_ui::Rect) {
         let (caset, raset) = rsk_co5300::window_params(rect.x, rect.y, rect.w, rect.h);
-        self.register_write(rsk_co5300::REG_CASET, &caset, Duration::ZERO);
-        self.register_write(rsk_co5300::REG_RASET, &raset, Duration::ZERO);
-        self.register_write(rsk_co5300::REG_RAMWR, &[], Duration::ZERO);
+        self.register_write(rsk_co5300::REG_CASET, &caset, NO_HOLD);
+        self.register_write(rsk_co5300::REG_RASET, &raset, NO_HOLD);
+        self.register_write(rsk_co5300::REG_RAMWR, &[], NO_HOLD);
     }
 
     /// Arm the pixel stream and hold CS low: command `0x32` then the RAMWR

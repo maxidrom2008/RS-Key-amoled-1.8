@@ -45,7 +45,7 @@ pub use rsk_display::{DeviceInfo, DeviceKeys, UI_YIELD_FLOOR_MS, piv_ref_title};
 
 /// CST328 7-bit I2C address — the touch controller on the V1 revision of the
 /// Waveshare board.
-#[cfg(not(display_tp = "cst3530"))]
+#[cfg(display_tp = "cst328")]
 const CST328_ADDR: u16 = 0x1A;
 
 /// CST3530 7-bit I2C address — the touch controller Waveshare swapped in on the
@@ -59,6 +59,10 @@ const CST3530_DATA_REG: u32 = 0xD007_0000;
 /// latch the next one.
 #[cfg(display_tp = "cst3530")]
 const CST3530_END_READ_REG: u32 = 0xD000_02AB;
+/// CST820 7-bit I2C address — the touch controller on the Waveshare
+/// RP2350-Touch-AMOLED-1.8. Select it with `DISPLAY_TP_CHIP=cst820`.
+#[cfg(display_tp = "cst820")]
+const CST820_ADDR: u16 = 0x15;
 
 /// This board's instance of the flow.
 pub type Ui = rsk_display::Ui<'static, Panel, Touch, DisplayHooks>;
@@ -92,7 +96,7 @@ pub struct PanelHw {
     pub bl: Pwm<'static>,
 }
 
-/// The CST328 touch controller's I2C bus + reset pin.
+/// The touch controller's I2C bus + reset pin.
 pub struct TouchHw {
     pub i2c: I2c<'static, I2C1, I2cBlocking>,
     pub rst: Output<'static>,
@@ -109,7 +113,7 @@ pub fn backlight_cfg(duty: u16) -> PwmConfig {
     cfg
 }
 
-/// The CST328 touch controller on I2C1. Owns only the bus; the reset pin is pulsed
+/// The touch controller on I2C1. Owns only the bus; the reset pin is pulsed
 /// once during [`build`].
 pub struct Touch {
     i2c: I2c<'static, I2C1, I2cBlocking>,
@@ -121,13 +125,24 @@ impl Touch {
     /// CST328 only: it comes out of reset in monitor mode. The CST3530 reports in
     /// normal mode straight out of reset, and 0xD109 is not one of its register
     /// addresses (its map is four-byte addresses starting at 0xD00000xx).
-    #[cfg(not(display_tp = "cst3530"))]
+    #[cfg(display_tp = "cst328")]
     fn normal_mode(&mut self) {
         let _ = self.i2c.blocking_write(CST328_ADDR, &[0xD1, 0x09]);
     }
 
+    /// CST820 bring-up after the reset pulse, in point mode (Waveshare's BSP):
+    /// data-start, disable auto-sleep, polling work mode, point read mode.
+    #[cfg(display_tp = "cst820")]
+    fn init(&mut self) {
+        let _ = self.i2c.blocking_write(CST820_ADDR, &[0x15, 0x01]);
+        block_for(Duration::from_millis(100));
+        let _ = self.i2c.blocking_write(CST820_ADDR, &[0xFE, 0xFF]);
+        let _ = self.i2c.blocking_write(CST820_ADDR, &[0x00, 0x00]);
+        let _ = self.i2c.blocking_write(CST820_ADDR, &[0xFA, 0x60]);
+    }
+
     /// CST328 read: 7-byte report at register `0xD000`, cleared by writing `0xD005`.
-    #[cfg(not(display_tp = "cst3530"))]
+    #[cfg(display_tp = "cst328")]
     fn read_report(&mut self) -> Option<rsk_ui::Point> {
         let mut buf = [0u8; 7];
         let pt = match self
@@ -161,15 +176,25 @@ impl Touch {
             .blocking_write(CST3530_ADDR, &CST3530_END_READ_REG.to_be_bytes());
         pt
     }
+
+    /// CST820 read: six-byte report at register `0x01`. No ack mechanism — the
+    /// controller latches the next report on its own.
+    #[cfg(display_tp = "cst820")]
+    fn read_report(&mut self) -> Option<rsk_ui::Point> {
+        let mut buf = [0u8; 6];
+        match self.i2c.blocking_write_read(CST820_ADDR, &[0x01], &mut buf) {
+            Ok(()) => rsk_ui::touch::parse_cst820(&buf),
+            Err(_) => None,
+        }
+    }
 }
 
 impl TouchPad for Touch {
     /// Read the first finger's coordinate, if any, then clear the report so the
     /// controller serves the next one. Any I2C error reads as "no touch". The
-    /// coordinate is already in panel pixels (both controllers are read in the
-    /// panel's own axes; the CST3530 path needs no swap either, confirmed against
-    /// Waveshare's V2 BSP, which only remaps for non-zero rotations and the panel
-    /// here is rotation 0).
+    /// coordinate is already in panel pixels: every controller is read in the
+    /// panel's own axes (Waveshare's BSPs only remap for non-zero rotations, and
+    /// the panel here is rotation 0), so no swap or mirror step follows.
     fn read(&mut self) -> Option<rsk_ui::Point> {
         self.read_report()
     }
@@ -349,20 +374,29 @@ pub fn build(
     #[cfg(display_panel = "co5300")]
     let panel = Panel::new(qspi, cs, rst, damage_key);
 
-    // CST328 reset pulse (high → low → high), then normal reporting mode. The
-    // CST3530 wants the same pulse (10 ms low, 50 ms high by its BSP) and needs no
-    // mode write, so the only difference here is the second half.
+    // Reset pulse (high → low → high): CST328/CST3530 hold the low phase 10 ms,
+    // CST820 20 ms (its BSP); the 50 ms high tail is the same for all three.
+    #[cfg(display_tp = "cst820")]
+    let reset_low_ms = 20;
+    #[cfg(not(display_tp = "cst820"))]
+    let reset_low_ms = 10;
     tp_rst.set_high();
-    block_for(Duration::from_millis(10));
+    block_for(Duration::from_millis(reset_low_ms));
     tp_rst.set_low();
-    block_for(Duration::from_millis(10));
+    block_for(Duration::from_millis(reset_low_ms));
     tp_rst.set_high();
     block_for(Duration::from_millis(50));
     let touch = Touch { i2c };
-    #[cfg(not(display_tp = "cst3530"))]
+    #[cfg(display_tp = "cst328")]
     let touch = {
         let mut touch = touch;
         touch.normal_mode();
+        touch
+    };
+    #[cfg(display_tp = "cst820")]
+    let touch = {
+        let mut touch = touch;
+        touch.init();
         touch
     };
 

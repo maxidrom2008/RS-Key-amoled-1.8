@@ -20,7 +20,7 @@
 //! on. The panel and the touch controller are now type parameters (a
 //! `DrawTarget<Color = Rgb565>` and a [`TouchPad`]); the few verbs left that are
 //! genuinely the board's sit behind [`Hooks`], whose defaults are exact no-ops.
-//! The firmware supplies an ST7789 and a CST328; the emulator supplies a window.
+//! The firmware supplies a CO5300 and a CST820; the emulator supplies a window.
 //!
 //! Both roles run on the THREAD executor and share the panel through a
 //! `RefCell<Ui>`. They never race for it: `TouchPresence::request` is *synchronous*

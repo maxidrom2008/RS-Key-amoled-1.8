@@ -21,6 +21,6 @@ kani-soft = []
 # The renderer is generic over `embedded_graphics::DrawTarget<Color = Rgb565>`, so
 # the *what to draw* (layout, fonts, the security-critical Allow/Deny geometry)
 # lives here, host-tested against a recording target — exactly like `rsk-led`'s
-# codec. The firmware's `display.rs` only supplies the real ST7789 draw target.
+# codec. The firmware's `display.rs` only supplies the real panel draw target.
 embedded-graphics = { workspace = true }
 siphasher = { workspace = true }

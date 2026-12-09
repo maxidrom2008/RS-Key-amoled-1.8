@@ -269,6 +269,12 @@ jobs:
           - name: board-waveshare-touch-lcd
             args: "--features display"
             env: "BOARD=waveshare-touch-lcd"
+          # The AMOLED board's only compile coverage: the QSPI CO5300 panel and
+          # the CST820 touch branch exist in no other row (the `display` rows
+          # pin the ST7789 SPI panel and CST328/CST3530).
+          - name: board-waveshare-amoled-18
+            args: "--features display"
+            env: "BOARD=waveshare-amoled-18"
           - name: board-abrobot-4m
             args: ""
             env: "BOARD=abrobot-4m"

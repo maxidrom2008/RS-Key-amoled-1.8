@@ -49,6 +49,14 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 - **bcdDevice → 0x0BF7.** The waveshare-amoled-18 board table and its
   QSPI pin plumbing in firmware/build.rs are build inputs that reach the
   image, so the counter moves with them; existing boards keep their behaviour.
+- **CST820 touch driver** for the waveshare-amoled-18 board. The board table
+  already declared `tp_chip = "cst820"`, but `firmware/src/display.rs` had no
+  matching branch, so the chip silently fell into the CST328 path (wrong address,
+  wrong report format). The new `display_tp = "cst820"` branch drives the chip at
+  I2C address 0x15 — 20 ms reset low phase, point-mode init sequence, six-byte
+  report polled from register `0x01` with no ack mechanism — and `crates/rsk-ui`
+  carries the host-tested `parse_cst820`. The CST328/CST3530 paths are unchanged.
+  **bcdDevice → 0x0BFA.**
 - **CO5300 QSPI-PIO panel driver** for the waveshare-amoled-18 board.
   `crates/rsk-co5300` carries the wire format — window addressing, the PIO
   nibble packing, RGB565 conversion — with host tests; the firmware driver in

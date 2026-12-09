@@ -72,6 +72,12 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   assurance gate's lex can match them against their
   `rerun-if-env-changed` declarations; the macro-expanded reads it replaces
   were invisible to the gate.
+- **CO5300 driver compile fix.** embassy-time 0.5's `Duration` has no `ZERO`
+  constant, and the ten register writes in `firmware/src/display_panel_co5300.rs`
+  used it; the new `waveshare-amoled-18` CI row is the first to build that file,
+  so the error surfaced there. They now hold with a named `NO_HOLD`
+  (`Duration::from_ticks(0)`) — the same zero wait, refactor, no behaviour
+  change. **bcdDevice → 0x0BFB.**
 
 ### Security
 

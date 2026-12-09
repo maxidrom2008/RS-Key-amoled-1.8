@@ -143,10 +143,8 @@ The same 40 P0-family rows, counted the other way round: per column rather than 
 | `firmware-strict-up-pqc` | package | yes | 3 | 4 |
 | `firmware-pico` | package | no | 3 | 4 |
 | `firmware-display` | package | yes | 0 | 7 |
-| `firmware-display-v2` | package | no | 0 | 7 |
 | `firmware-2mb` | package | yes | 3 | 4 |
 | `firmware-16mb` | package | yes | 3 | 4 |
-| `firmware-romu` | package | yes | 3 | 4 |
 | `firmware-waveshare-amoled-18` | package | no | 0 | 7 |
 | `firmware-strict-config` | package | yes | 3 | 4 |
 | `keygen-bench` | feature | no | 3 | 4 |
@@ -156,14 +154,7 @@ The same 40 P0-family rows, counted the other way round: per column rather than 
 | `ea-conformance-rpid` | feature | no | 3 | 4 |
 | `largeblob-ext` | feature | no | 3 | 4 |
 | `preview-sign` | feature | no | 3 | 4 |
-| `abrobot-16m` | board | no | 3 | 4 |
-| `abrobot-4m` | board | no | 3 | 4 |
-| `romu` | board | no | 3 | 4 |
-| `seeed-xiao` | board | no | 3 | 4 |
-| `tenstar-usb` | board | no | 3 | 4 |
 | `waveshare-amoled-18` | board | no | 0 | 7 |
-| `waveshare-one` | board | no | 3 | 4 |
-| `waveshare-touch-lcd` | board | no | 3 | 4 |
 
 Read the feature rows first: every one of them carries the same handful of placed cells and the rest unplaced, which is the shape roadmap §12 calls feature blindness. A default-build proof is not a proof about the image a feature builds, and the column is where that stops being invisible.
 

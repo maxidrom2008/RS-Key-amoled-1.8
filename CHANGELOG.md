@@ -65,6 +65,16 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   **bcdDevice → 0x0BF9** (0x0BF8 for the driver, +1 for the rustfmt pass that
   followed it; bcdDevice counts builds, not just behaviour changes).
 
+### Removed
+
+- **Single-board fork.** This fork now targets one board — the Waveshare
+  RP2350-Touch-AMOLED-1.8 V2 (CO5300 QSPI + CST820 touch). Removed the ST7789
+  panel driver (`firmware/src/display_panel.rs`), the emulator's
+  `image_display`/`panel` modules, and the non-AMOLED board tables; the CO5300
+  and CST820 paths are unchanged. **bcdDevice → 0x0BFC.** The removal moves
+  image-reachable code in `firmware/` and `crates/rsk-ui`, so the build counter
+  moves with it.
+
 ### Fixed
 
 - `firmware/build.rs` bakes the QSPI panel pins (`PK_QSPI_SCLK`,

@@ -52,7 +52,7 @@ rsk-device = { path = "../../crates/rsk-device" }
 rsk-store = { path = "../../crates/rsk-store" }
 sequential-storage = { version = "=8.0.0", features = ["_test"] }
 # The trusted display: the same flow the firmware runs, over a window instead of
-# an ST7789. `rsk-ui` draws it, `embedded-graphics-simulator` opens the SDL2
+# the physical panel. `rsk-ui` draws it, `embedded-graphics-simulator` opens the SDL2
 # panel — and because the renderer is generic over `DrawTarget`, neither of them
 # knows the difference.
 rsk-display = { path = "../../crates/rsk-display" }

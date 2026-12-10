@@ -985,7 +985,7 @@ def test_a_disposed_inverse_kill_is_admitted_and_counted_apart(tmp_path, disposi
      ("gate_ledger", "walk=4", "walk=5"),
      ("gate_assumption", "FALSE=91", "FALSE=90"),
      ("gate_ghost", "24 route(s)", "25 route(s)"),
-     ("gate_matrix", "1517 cells", "1518 cells")],
+     ("gate_matrix", "1148 cells", "1149 cells")],
 )
 def test_a_transcribed_gate_line_that_the_gate_does_not_derive(tmp_path, key, old, new):
     """The second half of the hole `35afe59` named and did not close: editing
@@ -1088,12 +1088,12 @@ def test_the_assumption_total_read_is_the_line_s_first():
 
 @pytest.mark.parametrize(
     "key,old,new,says",
-    [("gate_matrix", "(0 covered", "(115 covered", "115 covered"),
+    [("gate_matrix", "(0 covered", "(91 covered", "91 covered"),
      ("gate_ghost", "21 action(s)", "24 action(s)", "24 action(s) record"),
-     ("gate_matrix", "1402 gap", "115 gap", "115 gap"),
+     ("gate_matrix", "1057 gap", "91 gap", "91 gap"),
      ("gate_ghost", "11 guard(s)", "21 guard(s)", "21 guard(s)"),
-     ("gate_matrix", "0 conditional", "37 conditional", "37 conditional"),
-     ("gate_matrix", "41 P0-family", "37 P0-family", "37 P0-family properties")],
+     ("gate_matrix", "0 conditional", "91 conditional", "91 conditional"),
+     ("gate_matrix", "41 P0-family", "28 P0-family", "28 P0-family properties")],
 )
 def test_a_transcribed_unit_count_is_the_one_that_noun_was_written_for(
     tmp_path, key, old, new, says
@@ -1103,8 +1103,8 @@ def test_a_transcribed_unit_count_is_the_one_that_noun_was_written_for(
     bare-integer rule — "do these digits stand somewhere in the derived line".
 
     Every swap here takes its digits off a SIBLING count of the very line it
-    falsifies (`115` off `115 out-of-scope`, `24` off `24 route(s)`, `21` off `21
-    action(s)`, `37` off `37 build`), so the old rules are
+    falsifies (`91` off `91 out-of-scope`, `24` off `24 route(s)`, `21` off `21
+    action(s)`, `28` off `28 build`), so the old rules are
     all satisfied and only [`bundle_gate.CLAIMED_UNIT`] can speak: measured, every
     one was exit 0 before it. A swap onto a number the line NO LONGER carries is
     a case the bare-integer rule answers as well, which is how `(139 covered`
@@ -1122,10 +1122,11 @@ def test_a_transcribed_unit_count_is_the_one_that_noun_was_written_for(
     derived for the reason every count here is: it is the third copy that fails
     loudly instead of the one that agrees with itself.
 
-    `gap` has already moved once under these arms — four cells went from `gap` to
-    `equivalent` while this case was being written, so `958 gap` is `954 gap` and
-    this parameter went red for the right reason: the bundles had been re-derived
-    and the case had not. It stays a typed number for the neighbour's reason one
+    `gap` has already moved twice under these arms — four cells went from `gap` to
+    `equivalent` while this case was being written, and the board cleanup moved the
+    configuration count from 37 to 28, so `1402 gap` is `1057 gap` and this
+    parameter went red for the right reason: the bundles had been re-derived and
+    the case had not. It stays a typed number for the neighbour's reason one
     case up — a third copy that fails loudly beats one that passes over a bundle
     nobody re-derived."""
     root = tree(tmp_path)
@@ -1153,13 +1154,13 @@ def test_a_unit_count_the_gate_line_quotes_again_is_prose(tmp_path):
     before it and 0 written after — measured end to end, both ways. Both halves
     are here, because a carve-out with no negative arm is a rule switched off.
 
-    `115` is a number the derived line HAS — off `115 out-of-scope` — so the
+    `91` is a number the derived line HAS — off `91 out-of-scope` — so the
     bare-integer rule stays quiet and this case is about the carve-out and nothing
     else."""
     root = tree(tmp_path)
 
     def quote(doc):
-        doc["result"]["gate_matrix"] += " The tier this replaced read `115 covered`."
+        doc["result"]["gate_matrix"] += " The tier this replaced read `91 covered`."
 
     rewrite(root, quote)
     assert findings(root) == [], findings(root)
@@ -1173,20 +1174,20 @@ def test_a_unit_count_the_gate_line_restates_unquoted_is_a_transcription(tmp_pat
     root = tree(tmp_path)
 
     def restate(doc):
-        doc["result"]["gate_matrix"] += " The tier this replaced read 115 covered."
+        doc["result"]["gate_matrix"] += " The tier this replaced read 91 covered."
 
     rewrite(root, restate)
     problems = findings(root)
-    assert [p for p in problems if "says `115 covered`" in p], problems
+    assert [p for p in problems if "says `91 covered`" in p], problems
     assert len(problems) == 1, problems
 
 
 @pytest.mark.parametrize(
     "key,old,new,says",
-    [("gate_matrix", "37 build configurations", "41 build-configurations",
+    [("gate_matrix", "28 build configurations", "41 build-configurations",
       "41 build-configurations"),
-     ("gate_matrix", "1402 gap)", "115 gaps)", "115 gaps"),
-     ("gate_matrix", "1517 cells", "115 cell", "115 cell"),
+     ("gate_matrix", "1057 gap)", "91 gaps)", "91 gaps"),
+     ("gate_matrix", "1148 cells", "91 cell", "91 cell"),
      ("gate_ghost", "11 guard(s)", "24 guards", "24 guards"),
      ("gate_ghost", "21 action(s) record", "24 actions record", "24 actions")],
 )
@@ -1355,7 +1356,7 @@ def test_a_transcription_copies_the_gate_s_words_and_not_only_its_digits(
     `PowerOnClearsScratch2`'s `2`, `SEC-FIDO-001`'s `001` — because a digit
     inside a name is not a count of anything and no count rule can reach it.
 
-    `37` is a number the matrix line carries, off `37 build configurations`, so the
+    `28` is a number the matrix line carries, off `28 build configurations`, so the
     bare-integer rule stays quiet and only [`bundle_gate.gate_words`] speaks."""
     root = tree(tmp_path)
 

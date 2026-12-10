@@ -1367,7 +1367,20 @@ def test_a_transcription_copies_the_gate_s_words_and_not_only_its_digits(
     rewrite(root, retype)
     problems = findings(root)
     assert [p for p in problems if says in p and "drops the gate's own" in p], problems
-    assert len(problems) == 1, problems
+    # The word rule is ONE finding. The digits inside a mangled name are not held
+    # in position by anything, so `41 P37-family` also leaves a bare `37` the
+    # derived line never wrote and the bare-integer rule reports beside it — a
+    # second finding about the SAME drift, not a second drift. `P0-family` is the
+    # only arm whose mangle spawns one: the other two edit a name with no digits
+    # in it. Counting the word findings rather than the whole list keeps this case
+    # off whatever counts the tree carries today.
+    assert len([p for p in problems if "drops the gate's own" in p]) == 1, problems
+    # The bare-integer arm is asserted too, so the second finding is accounted for
+    # rather than merely tolerated: a rule that stopped reporting it would leave
+    # this case green over a hole.
+    assert len([p for p in problems if "derives no" in p and " such number" in p]) == (
+        1 if key == "gate_matrix" else 0
+    ), problems
 
 
 def test_a_lowercase_word_of_a_derived_line_is_the_gate_s_prose(tmp_path):

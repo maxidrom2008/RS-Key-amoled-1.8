@@ -822,7 +822,11 @@ def label_of(package: str) -> str:
 
 
 def digest(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Hash the canonical LF bytes, not the working-tree bytes: a Windows checkout
+    # with core.autocrlf holds CRLF, and hashing those would pin a digest Linux CI
+    # (which checks out LF) can never reproduce. Git stores LF, so LF is the
+    # content the digest is meant to cover.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def is_commit(root: pathlib.Path, hexish: str) -> bool:

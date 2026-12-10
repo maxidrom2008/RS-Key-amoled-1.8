@@ -358,10 +358,10 @@ The files that decide what a release is. A digest here covers the parts the tabl
 
 | File | sha256 |
 |---|---|
-| `.github/workflows/release.yml` | `e22def7efe9ea120b6f833913dd7e60adc15cbbf527bbc9223089dd2a15ef120` |
-| `.github/workflows/release-build.yml` | `c4adebccb02620fd644da20106b56d1b6bbbb0a47d281ba33265c06d1e1a2665` |
-| `nix/firmware.nix` | `16aab149cedb57fbefe6909b8d58b6102f8ddc97a6c40be59d0835447883d6f0` |
-| `scripts/build.sh` | `cf947e5b6e030cec788c3334f56c1c827129a3f79cbcc950bca8bd441e2f5d0e` |
+| `.github/workflows/release.yml` | `9f4218cfb9869bc458be8076f2185af6bdb734598db9b49167557dca30324a05` |
+| `.github/workflows/release-build.yml` | `dd4925268fcd271e847bc026b251e78171e0c998b3ac2f434d7b67415c780294` |
+| `nix/firmware.nix` | `0263af2af43dacba64b28d61be739f3f08e5ee93e14fcd254c36efb9cf2ee773` |
+| `scripts/build.sh` | `8218f98d34546a72e3149f2bb375fee867a9cc60e8a89b512d6801c2aced1b90` |
 
 The CI code that runs them, pinned by commit:
 

@@ -43,8 +43,8 @@ const NO_HOLD: Duration = Duration::from_ticks(0);
 /// TX-only 4-wire QSPI PIO transport. The vendor program shifts one nibble per
 /// SCLK period: `out pins, 4` drives the four data lines with SCLK low, `nop
 /// side 1` raises SCLK. Two instructions per nibble at divider 1, so the wire
-/// rate is clk_sys/2 — the ratio [`super::display`] asserts via
-/// `BUILD_DISPLAY_SYS_CLOCK_HZ`.
+/// rate is clk_sys/2 — the ratio `BUILD_DISPLAY_SYS_CLOCK_HZ`'s const assert
+/// enforces.
 pub(crate) struct QspiDisplayTx {
     sm: StateMachine<'static, PIO0, 0>,
     dma: Channel<'static>,

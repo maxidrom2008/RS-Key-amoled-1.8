@@ -91,6 +91,13 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 ### Security
 
+- **p521 0.14.0 → 0.14.1**, with `ecdsa` 0.17.0 → 0.17.1 and `elliptic-curve`
+  0.14.1 → 0.14.3 pulled along in the same 0.14 EC generation. RUSTSEC-2026-0662
+  (`p521` can leak private keys used with the digest/prehash signing APIs, no
+  fixed release before 0.14.1) failed the `cargo-audit (SCA)` row from
+  2026-12-09. The three `cargo-vet` exemptions move with the locks in all three
+  workspaces. Host-only dependency bump: no firmware behaviour change, so no
+  `bcdDevice` bump.
 - **tui: serde_json 1.0.150 → 1.0.157.** RUSTSEC-2026-0649 (RawValue
   deserialization from a map skips JSON validation) and RUSTSEC-2026-0650
   (parsing `Value` from untrusted input can overflow the stack) both fixed in

@@ -40,7 +40,7 @@ use rsk_device::presence::{Board, Outcome};
 use rsk_device::presence::Arbiter;
 
 #[cfg_attr(
-    all(feature = "no-touch", led_kind = "none", not(feature = "display")),
+    all(led_kind = "none", not(feature = "display")),
     expect(unused_imports, reason = "the USB handler lives in Non-secure")
 )]
 pub(crate) use rsk_device::presence::MIN_TIMEOUT_SECS;

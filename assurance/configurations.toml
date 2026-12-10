@@ -198,10 +198,9 @@ columns = [
   "firmware-no-touch-fips-pqc", "firmware-strong-pin",
   "firmware-strong-pin-pqc", "firmware-always-uv", "firmware-always-uv-pqc",
   "firmware-strict-up", "firmware-strict-up-pqc", "firmware-pico",
-  "firmware-2mb", "firmware-16mb", "firmware-romu", "firmware-strict-config",
+  "firmware-2mb", "firmware-16mb", "firmware-strict-config",
   "keygen-bench", "core1-stats", "bench", "fido-conformance", "ea-conformance-rpid",
-  "largeblob-ext", "preview-sign", "abrobot-16m", "abrobot-4m", "romu", "seeed-xiao",
-  "tenstar-usb", "waveshare-one", "waveshare-touch-lcd",
+  "largeblob-ext", "preview-sign",
 ]
 disposition = "out-of-scope"
 basis = "crate-absent"
@@ -209,9 +208,7 @@ why = """
 `rsk-display` owns the ceremony and `rsk-ui` the screen model, and both are \
 `dep:`-gated behind `--features display`. The feature resolution the gate \
 re-runs puts neither crate in any of these builds, so there is no ceremony to \
-make a claim about. Note what this does NOT say: `waveshare-touch-lcd` is the \
-trusted-display BOARD and still lands here, because a board preset sets knobs \
-and never a cargo feature — the panel pins are compiled as inert constants."""
+make a claim about."""
 
 [[cell]]
 # The four images that remove the gate the statements are about.
@@ -332,12 +329,6 @@ column = "firmware-pico"
 owner = "contributor"
 settled_by = "evidence"
 text = "Which properties hold for the combined TrustZone image with the Pico USB identity? Its former legacy closure equivalence does not establish the new execution mode or its Non-secure composition."
-
-[[question]]
-column = "waveshare-one"
-owner = "contributor"
-settled_by = "evidence"
-text = "Which properties have evidence under the default TrustZone build on the reference board? The board geometry remains known, but it does not transfer legacy execution evidence to the combined image."
 
 [[question]]
 column = "firmware-no-touch"
@@ -510,12 +501,6 @@ and boot row the question is not "does the code differ" (it does not) but "was \
 the evidence ever produced against this partition map"."""
 
 [[question]]
-column = "firmware-romu"
-owner = "contributor"
-settled_by = "evidence"
-text = "Does the release image preserve the Bitmerse fork's store on upgrade and receive fresh touch decisions on RP2354A hardware?"
-
-[[question]]
 column = "firmware-strict-config"
 owner = "contributor"
 settled_by = "evidence"
@@ -618,73 +603,6 @@ Yubico's draft previewSign extension, off by default: a registration that asks \
 for it gains an ARKG seed and a second attestation object, and an assertion \
 signs the site's digest behind the same UP and UV gates, storing nothing. Does \
 either path move a gate, a counter or a record a P0-launch model names?"""
-
-[[question]]
-column = "abrobot-16m"
-owner = "contributor"
-settled_by = "evidence"
-text = "The 16 MB geometry question of `firmware-16mb`, plus a GPIO presence source instead of BOOTSEL."
-
-[[question]]
-column = "abrobot-4m"
-owner = "maintainer"
-settled_by = "evidence"
-text = """
-The narrowest column with anything open, and it is now one group and one \
-question: does a GPIO button on 23 (active-low) deliver the \
-Confirmed/Cancelled semantics the presence model assumes of BOOTSEL — same \
-debounce, same cancellation, same per-transport arbitration? Only the four \
-rows that quantify over a presence decision are still open on it. The four \
-reset clauses used to be held here as reached-through-a-touch; that is a \
-reachability argument and it is withdrawn in the cell above, where applied \
-evenly it would have taken SEC-FIDO-003 out with them. What is left is \
-genuinely about the button: `crates/rsk-device/src/presence.rs` arbitrates \
-the scope and `firmware/src/presence.rs` holds the latch, and both compile \
-identically here — the one arm that moves is the raw sample."""
-
-[[question]]
-column = "romu"
-owner = "contributor"
-settled_by = "evidence"
-text = "Does the GPIO20 capacitive sensor deliver fresh confirmation across reboot, and does the discrete RGB LED distinguish a pending request from idle?"
-
-[[question]]
-column = "seeed-xiao"
-owner = "contributor"
-settled_by = "evidence"
-text = "2 MB with `KVMAIN` at 896 K — the `firmware-2mb` question on a board that also gates the LED behind a power pin."
-
-[[question]]
-column = "tenstar-usb"
-owner = "contributor"
-settled_by = "evidence"
-text = "The 16 MB geometry question of `firmware-16mb`; presence is BOOTSEL, as on the default image (issue #125)."
-
-[[question]]
-column = "waveshare-touch-lcd"
-owner = "maintainer"
-settled_by = "ruling"
-text = """
-The trusted-display BOARD without the `display` feature: 16 MB geometry, no \
-addressable LED, and panel pins compiled as inert constants. The geometry \
-question is `firmware-16mb`'s. The sharper half is now measured rather than \
-asked: this preset IS buildable without `--features display` — `build.rs` \
-parses the `[display]` keys with no `CARGO_FEATURE_DISPLAY` gate — and nothing \
-in `check.sh` builds `firmware` on it at all. The board loop builds `rsk-wipe`, \
-and both `BOARD=` firmware rows pin `waveshare-one`. So the column is real and \
-WHOLLY UNEXERCISED, and what is left to decide is whether the tree should build \
-it, or whether it should be a knob of `firmware-display` instead."""
-
-
-[[question]]
-column = "firmware-display-v2"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-The V2 package selects the CST3530 driver with `DISPLAY_TP_CHIP=cst3530`. \
-The gate builds it and checks the stack floor. The image harness can exercise \
-its I2C transactions and report handling. Touch alignment, timing and the \
-electrical behavior still need evidence from a physical V2 board."""
 
 [[question]]
 column = "waveshare-amoled-18"

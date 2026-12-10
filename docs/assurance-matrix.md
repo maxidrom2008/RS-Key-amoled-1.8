@@ -120,9 +120,9 @@ The last cell is DERIVED, not declared: the per-crate cargo-feature closure this
 
 **out-of-scope** — basis `crate-absent`
 
-- columns: `firmware`, `firmware-no-touch`, `firmware-fips`, `firmware-pqc`, `firmware-fips-pqc`, `firmware-no-touch-pqc`, `firmware-no-touch-fips`, `firmware-no-touch-fips-pqc`, `firmware-strong-pin`, `firmware-strong-pin-pqc`, `firmware-always-uv`, `firmware-always-uv-pqc`, `firmware-strict-up`, `firmware-strict-up-pqc`, `firmware-pico`, `firmware-2mb`, `firmware-16mb`, `firmware-romu`, `firmware-strict-config`, `keygen-bench`, `core1-stats`, `bench`, `fido-conformance`, `ea-conformance-rpid`, `largeblob-ext`, `preview-sign`, `abrobot-16m`, `abrobot-4m`, `romu`, `seeed-xiao`, `tenstar-usb`, `waveshare-one`, `waveshare-touch-lcd`
+- columns: `firmware`, `firmware-no-touch`, `firmware-fips`, `firmware-pqc`, `firmware-fips-pqc`, `firmware-no-touch-pqc`, `firmware-no-touch-fips`, `firmware-no-touch-fips-pqc`, `firmware-strong-pin`, `firmware-strong-pin-pqc`, `firmware-always-uv`, `firmware-always-uv-pqc`, `firmware-strict-up`, `firmware-strict-up-pqc`, `firmware-pico`, `firmware-2mb`, `firmware-16mb`, `firmware-strict-config`, `keygen-bench`, `core1-stats`, `bench`, `fido-conformance`, `ea-conformance-rpid`, `largeblob-ext`, `preview-sign`
 - properties: `SEC-DISP-001`, `SEC-DISP-002`, `SEC-DISP-003`
-- `rsk-display` owns the ceremony and `rsk-ui` the screen model, and both are `dep:`-gated behind `--features display`. The feature resolution the gate re-runs puts neither crate in any of these builds, so there is no ceremony to make a claim about. Note what this does NOT say: `waveshare-touch-lcd` is the trusted-display BOARD and still lands here, because a board preset sets knobs and never a cargo feature — the panel pins are compiled as inert constants.
+- `rsk-display` owns the ceremony and `rsk-ui` the screen model, and both are `dep:`-gated behind `--features display`. The feature resolution the gate re-runs puts neither crate in any of these builds, so there is no ceremony to make a claim about.
 
 **out-of-scope** — basis `gate-compiled-out` (`feature = no-touch`; gate: `firmware/src/presence.rs`; hook: `rsk_sdk::UserPresence`)
 

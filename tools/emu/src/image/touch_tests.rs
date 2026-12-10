@@ -28,7 +28,9 @@ fn register_read_encodes_a_held_finger_then_releases_on_image_time() {
                 ctx,
             );
         }
-        let report: Vec<_> = (0..CST820_LEN).map(|_| bus.read(DATA_CMD, 4, ctx) as u8).collect();
+        let report: Vec<_> = (0..CST820_LEN)
+            .map(|_| bus.read(DATA_CMD, 4, ctx) as u8)
+            .collect();
         assert_eq!(
             rsk_ui::touch::parse_cst820(&report),
             if now < 800_000_000 {
@@ -160,7 +162,9 @@ fn bring_up_register_writes_are_tolerated_before_a_read() {
             ctx,
         );
     }
-    let report: Vec<_> = (0..CST820_LEN).map(|_| bus.read(DATA_CMD, 4, ctx) as u8).collect();
+    let report: Vec<_> = (0..CST820_LEN)
+        .map(|_| bus.read(DATA_CMD, 4, ctx) as u8)
+        .collect();
     assert_eq!(
         rsk_ui::touch::parse_cst820(&report),
         Some(rsk_ui::Point::new(300, 400))

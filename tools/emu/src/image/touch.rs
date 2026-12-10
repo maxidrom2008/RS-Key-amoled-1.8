@@ -75,9 +75,7 @@ impl Touch {
         self.reports += 1;
         if let Some(pad) = &mut self.pad {
             pad.read(self.now_ns)
-                .filter(|p| {
-                    usize::from(p.x) < WIDTH && usize::from(p.y) < HEIGHT
-                })
+                .filter(|p| usize::from(p.x) < WIDTH && usize::from(p.y) < HEIGHT)
                 .map(|p| (p.x, p.y))
         } else if self.now_ns < self.until_ns {
             self.point

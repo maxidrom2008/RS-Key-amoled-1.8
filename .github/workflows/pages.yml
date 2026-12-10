@@ -18,7 +18,7 @@
 # One-time repo setup: Settings -> Pages -> Build and deployment -> Source =
 # "GitHub Actions". The built site is never committed to the repo.
 
-name: pages
+name: Docs - deploy to GitHub Pages
 
 on:
   push:

@@ -45,7 +45,7 @@
 #   mutants-diff — advisory: cargo-mutants over the PR diff or incoming develop push.
 #   miri-smoke — one APDU integration target under Miri on develop pushes.
 
-name: ci
+name: CI build, test and gate
 
 on:
   push:

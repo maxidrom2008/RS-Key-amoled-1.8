@@ -91,7 +91,7 @@
 #   nix develop -c cargo llvm-cov --summary-only --fail-under-lines 80 --target <host> --workspace --exclude firmware --exclude firmware-ns --exclude rsk-wipe
 #   nix develop -c ./scripts/mcdc.sh
 
-name: deep-checks
+name: Deep checks - miri, fuzz, Kani, mutants
 
 on:
   schedule:

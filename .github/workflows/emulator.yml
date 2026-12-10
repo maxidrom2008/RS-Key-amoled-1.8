@@ -25,7 +25,7 @@
 #             `scripts/usbip-suites.sh`. The guest also runs image PICOBOOT and
 #             MSC with its own emulator and fresh virtual flash/OTP.
 
-name: emulator
+name: Emulator tests - TCP and USB
 
 on:
   push:

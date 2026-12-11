@@ -88,6 +88,12 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   so the error surfaced there. They now hold with a named `NO_HOLD`
   (`Duration::from_ticks(0)`) — the same zero wait, refactor, no behaviour
   change. **bcdDevice → 0x0BFB.**
+- **Presence-timeout unused-import expect gate.** The `expect(unused_imports)`
+  on the `MIN_TIMEOUT_SECS` re-export in `firmware/src/presence.rs` was gated on
+  the `no-touch` feature, so the `waveshare-amoled-18` board — `led_kind = "none"`,
+  no `display`, no `no-touch` — failed the S/wipe clippy row on an unused import.
+  Dropping the `no-touch` clause fixes it; the re-export and the generated image
+  are unchanged — refactor, no behaviour change. **bcdDevice → 0x0BFD.**
 
 ### Security
 

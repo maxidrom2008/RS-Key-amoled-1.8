@@ -13,7 +13,7 @@
 # See https://docs.github.com/actions/security-guides/using-artifact-attestations-and-reusable-workflows-to-achieve-slsa-v1-build-level-3
 #
 # This job: builds the 12 shipped firmware flavors reproducibly via `nix build`,
-# GATES on a bit-identical rebuild of all fourteen (a non-reproducible image fails the
+# GATES on a bit-identical rebuild of all twelve (a non-reproducible image fails the
 # job before anything is published), generates a CycloneDX SBOM, hashes everything
 # into SHA256SUMS, attests GitHub build provenance for every .uf2, signs the
 # checksums with keyless cosign (sigstore/Fulcio via OIDC — no private key), and

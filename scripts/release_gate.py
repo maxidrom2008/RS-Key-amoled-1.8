@@ -236,7 +236,7 @@ ENTRIES = (
         "statement": "Fetches the tagged tree, deep enough that the tag gate below can read `origin/main` out of it.",
     },
     {
-        "step": "DeterminateSystems/nix-installer-action",
+        "step": "cachix/install-nix-action",
         "subject": "none",
         "statement": "Installs Nix. The build's determinism rests on the sandbox this provides, not on the runner image.",
     },
@@ -1300,7 +1300,7 @@ def check_caller(root: pathlib.Path, findings: list[str]) -> None:
     """
     text = (root / CALLER).read_text(encoding="utf-8")
     called = [found["path"] for found in CALLED.finditer(text)]
-    want = f"./{WORKFLOW}"
+    want = f"./{WORKFLOW.as_posix()}"
     if called != [want]:
         findings.append(
             f"{CALLER} calls {called or 'nothing'} and this manifest reads"

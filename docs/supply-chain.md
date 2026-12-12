@@ -18,7 +18,7 @@ See [production.md](production.md) for that.
 
 | Layer | Artifact | What it proves |
 |---|---|---|
-| Reproducible build | the 14 `.uf2` flavors | the binary is a pure function of the source at the tag. Anyone can rebuild it — which says the BUILD is deterministic, not that the machine code preserves what the source proves |
+| Reproducible build | the 12 `.uf2` flavors | the binary is a pure function of the source at the tag. Anyone can rebuild it — which says the BUILD is deterministic, not that the machine code preserves what the source proves |
 | Repro **gate** | (CI, blocking) | the release job *fails* if any flavor doesn't rebuild bit-identical, so a non-reproducible image is never published |
 | Checksums + signature | `SHA256SUMS` + `SHA256SUMS.sigstore.json` | the hashes were signed by this repo's release workflow (keyless cosign). Up to v0.4.10 the same file is named `SHA256SUMS.cosign.bundle` |
 | Build provenance | a GitHub **attestation**, plus `rs-key-<tag>.intoto.jsonl` on the release | which reusable workflow, at which commit, on which runner built each `.uf2`. **SLSA v1 Build L3**, keyless via `attest-build-provenance`. The API copy is authoritative; the file is for offline checking |
@@ -171,7 +171,7 @@ The closed vocabulary the `Subject` column below is drawn from. Printed here bec
 | # | Step | Subject | What it settles |
 |---|---|---|---|
 | 1 | actions/checkout | `none` | Fetches the tagged tree, deep enough that the tag gate below can read `origin/main` out of it. |
-| 2 | DeterminateSystems/nix-installer-action | `none` | Installs Nix. The build's determinism rests on the sandbox this provides, not on the runner image. |
+| 2 | cachix/install-nix-action | `none` | Installs Nix. The build's determinism rests on the sandbox this provides, not on the runner image. |
 | 3 | nix-community/cache-nix-action | `none` | A cache keyed on `flake.lock`. A cache hit and a cache miss must produce the same bytes; the rebuild step is what says they do. |
 | 4 | actions/cache | `none` | The cargo registry cache. Outside the Nix sandbox, so it feeds no shipped byte — `nix build` vendors from `Cargo.lock`. |
 | 5 | sigstore/cosign-installer | `none` | Installs the signer. Its pin is part of the trust base: this is the code that holds the OIDC token. |
@@ -190,7 +190,7 @@ The commands those steps run, as this gate reads them: `\` continuations joined,
 
 ```sh
 # 1. uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-# 2. uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+# 2. uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 # 3. uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
 # 4. uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
 # 5. uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -330,7 +330,7 @@ The build step and the reproducibility gate iterate the same list, and a differe
 | `firmware-always-uv-pqc` | `rs-key-<tag>-always-uv-pqc.uf2` | `--features always-uv,advertise-pqc` |
 | `firmware-strict-up` | `rs-key-<tag>-strict-up.uf2` | `--features strict-up` |
 | `firmware-strict-up-pqc` | `rs-key-<tag>-strict-up-pqc.uf2` | `--features strict-up,advertise-pqc` |
-| `firmware-waveshare-amoled-18` | `rs-key-<tag>-waveshare-amoled-18.uf2` | `--features display`, board preset `waveshare-amoled-18` |
+| `firmware-waveshare-amoled-18` | `rs-key-<tag>-waveshare-amoled-18.uf2` | `--features display`, `board = "waveshare-amoled-18"` |
 | `firmware-strict-config` | `rs-key-<tag>-strict-config.uf2` | `--features strict-config` |
 
 ### Inside the sandbox
@@ -357,8 +357,8 @@ The files that decide what a release is. A digest here covers the parts the tabl
 | File | sha256 |
 |---|---|
 | `.github/workflows/release.yml` | `9f4218cfb9869bc458be8076f2185af6bdb734598db9b49167557dca30324a05` |
-| `.github/workflows/release-build.yml` | `dd4925268fcd271e847bc026b251e78171e0c998b3ac2f434d7b67415c780294` |
-| `nix/firmware.nix` | `0263af2af43dacba64b28d61be739f3f08e5ee93e14fcd254c36efb9cf2ee773` |
+| `.github/workflows/release-build.yml` | `5675cd41b70e253878ade9b4f9799845d6ec62e196d2a042fff9e282cfadd1f4` |
+| `nix/firmware.nix` | `aeaaddd8cca7956ebb6add261e8c8a3d9ff7dffb1d5e2c9b3f78285039a9eff4` |
 | `scripts/build.sh` | `8218f98d34546a72e3149f2bb375fee867a9cc60e8a89b512d6801c2aced1b90` |
 
 The CI code that runs them, pinned by commit:
@@ -366,7 +366,7 @@ The CI code that runs them, pinned by commit:
 | Action | Pin | Release |
 |---|---|---|
 | `actions/checkout` | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1 |
-| `DeterminateSystems/nix-installer-action` | `3138316df39ed29be04236d7ffc686fa525866aa` | v23 |
+| `cachix/install-nix-action` | `382a9ed9481c7c1f94f68b72ef105b3417c73877` | v32.1.0 |
 | `nix-community/cache-nix-action` | `7df957e333c1e5da7721f60227dbba6d06080569` | v7.0.2 |
 | `actions/cache` | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` | v6.1.0 |
 | `sigstore/cosign-installer` | `881c63bd87e38389154debd8331404ce7ca8a3ab` | v4.1.4 |
@@ -374,7 +374,7 @@ The CI code that runs them, pinned by commit:
 
 The toolchain closure — `flake.lock`, `Cargo.lock` and the tools they pin — is the table above this section, and is deliberately not restated here: one copy, one place it can rot.
 
-Published assets: `SHA256SUMS`, `SHA256SUMS.sigstore.json`, `rs-key-<tag>-16mb.uf2`, `rs-key-<tag>-2mb.uf2`, `rs-key-<tag>-always-uv-pqc.uf2`, `rs-key-<tag>-always-uv.uf2`, `rs-key-<tag>-default.uf2`, `rs-key-<tag>-display.uf2`, `rs-key-<tag>-fips-pqc.uf2`, `rs-key-<tag>-fips.uf2`, `rs-key-<tag>-pqc.uf2`, `rs-key-<tag>-sbom-nonsecure.cdx.json`, `rs-key-<tag>-sbom.cdx.json`, `rs-key-<tag>-strict-config.uf2`, `rs-key-<tag>-strict-up-pqc.uf2`, `rs-key-<tag>-strict-up.uf2`, `rs-key-<tag>-strong-pin-pqc.uf2`, `rs-key-<tag>-strong-pin.uf2`, `rs-key-<tag>.intoto.jsonl`.
+Published assets: `SHA256SUMS`, `SHA256SUMS.sigstore.json`, `rs-key-<tag>-always-uv-pqc.uf2`, `rs-key-<tag>-always-uv.uf2`, `rs-key-<tag>-default.uf2`, `rs-key-<tag>-fips-pqc.uf2`, `rs-key-<tag>-fips.uf2`, `rs-key-<tag>-pqc.uf2`, `rs-key-<tag>-sbom-nonsecure.cdx.json`, `rs-key-<tag>-sbom.cdx.json`, `rs-key-<tag>-strict-config.uf2`, `rs-key-<tag>-strict-up-pqc.uf2`, `rs-key-<tag>-strict-up.uf2`, `rs-key-<tag>-strong-pin-pqc.uf2`, `rs-key-<tag>-strong-pin.uf2`, `rs-key-<tag>-waveshare-amoled-18.uf2`, `rs-key-<tag>.intoto.jsonl`.
 
 ### What this table does not read
 
@@ -403,7 +403,7 @@ nix build .#firmware            # or .#firmware-pqc, .#firmware-fips, …
 sha256sum result/firmware.uf2   # compare against SHA256SUMS
 ```
 
-CI already enforces this: the release job rebuilds all fourteen flavors with
+CI already enforces this: the release job rebuilds all twelve flavors with
 `nix build --rebuild` and fails on any bit-level difference before publishing.
 
 ### 2. Checksum signature (keyless cosign)

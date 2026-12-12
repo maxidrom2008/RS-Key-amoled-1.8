@@ -39,8 +39,10 @@ jobs:
       - name: Commit changes
         if: steps.check.outputs.changed == 'true'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add formal/README.md
-          git commit -m "docs(formal): regenerate narrow gate roster"
-          git push
+          nix develop --command bash -c '
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add formal/README.md
+            git commit -m "docs(formal): regenerate narrow gate roster"
+            git push
+          '

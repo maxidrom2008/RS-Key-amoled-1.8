@@ -3154,12 +3154,13 @@ than a settled abstraction.
   mutant here fires at. Nothing in the roster probes above two anywhere. That is
   a measurement of the roster, not a proof about defects it does not contain.
   **Disposition: bounded-elsewhere** — `formal/scopes.txt`
-  `RSKeySecurityState/Channels`; `formal/scopes.txt` `RSKeySecurityState/RPs`.
-  The cardinality is bounded where it was measured: `RSKeySecurityState/Channels`
-  records the two channels `BugCmWalkIgnoresChannel` needs, and
-  `RSKeySecurityState/RPs` the single relying party every mutant of this roster
-  fires at, so narrowing either below its recorded minimum is a red row rather
-  than a quieter run.
+  `RSKeySecurityState/Channels` (minimum 2, measured on
+  `NoAuthorizationBypass`); `formal/scopes.txt` `RSKeySecurityState/RPs`
+  (minimum 1, measured on `NoUnmanageableCredential`). The cardinality is
+  bounded where it was measured: `RSKeySecurityState/Channels` records the two
+  channels `BugCmWalkIgnoresChannel` needs, and `RSKeySecurityState/RPs` the
+  single relying party every mutant of this roster fires at, so narrowing either
+  below its recorded minimum is a red row rather than a quieter run.
 - **Permission sets are the five a host actually requests**, not all 16 subsets
   (`PermSets`); `largeBlobWrite` is modelled as the empty set that
   `consume_after_user_presence` leaves behind. A defect reachable only from an

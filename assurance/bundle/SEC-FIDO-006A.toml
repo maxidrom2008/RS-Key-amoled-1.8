@@ -93,7 +93,6 @@ board_knobs = "BOARD unset, LED_KIND unset, the default 4 MB layout — none of 
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records in every TLC artifact below, so the log and this line cannot disagree"
-equivalent_columns = ["firmware-pico", "waveshare-one"]
 # WHERE THE FOUR DRIVEN KANI ARMS RAN, because it is not this checkout.
 scratch_workspace = "the four cover arms in §8 were driven on a COPY of the workspace under the session scratchpad — Cargo.toml, Cargo.lock, .cargo, rust-toolchain.toml, crates/, firmware/, rsk-wipe/ and third_party/, 13 MB — precisely so that no file of this repository was edited to produce them. The copy's `crates/rsk-fido/src/reset_refinement_kani.rs` was restored to its pristine bytes after the last arm; the baseline arm reproduces this tree's own verdict, which is what makes the copy's results attributable to it"
 

@@ -3186,9 +3186,9 @@ than a settled abstraction.
   window always applies; a display build bypasses it by design (`reset.rs:37`)
   and that path is unmodelled.
   **Disposition: open-obligation** — `assurance/configurations.toml` — the
-  `firmware-display` settling question. The display build's presence path is not
+  `firmware-waveshare-amoled-18` settling question. The display build's presence path is not
   modelled here at all, and the obligation is open where it belongs: the
-  `firmware-display` column of the build-configuration matrix carries the
+  `firmware-waveshare-amoled-18` column of the build-configuration matrix carries the
   settling question a panel that bypasses the reset window has to be answered
   in.
 - **A registration with a PIN set and no token — CLOSED, and what is left of it

@@ -3,10 +3,11 @@
 
 # Trusted display
 
-**Experimental.** An RS-Key variant for a screen-and-touch RP2350 board (the
-reference target is the **Waveshare RP2350-Touch-LCD-2.8**). The screen turns the
-key into a *trusted display*: the operations that matter (approving a sign-in,
-typing a PIN) happen on the device's own glass, not on the host. A compromised or
+**Experimental.** RS-Key on a screen-and-touch RP2350 board — the reference
+target is the **Waveshare RP2350-Touch-AMOLED-1.8 V2** (a 368×448 CO5300 AMOLED
+with a CST820 capacitive touch overlay). The screen turns the key into a
+*trusted display*: the operations that matter (approving a sign-in, typing a
+PIN) happen on the device's own glass, not on the host. A compromised or
 phishing host cannot fake what you see or capture what you type. Concretely:
 
 - An **Approve / Deny** prompt paints the *real* relying party for every
@@ -32,28 +33,24 @@ It uses retained panel writes without a framebuffer or a heap. A full
 page is recorded once as compact drawing commands. The firmware compares keyed
 128-bit tags for 32×32 visual-state tiles and merges the changed tiles. Typed UI
 components can provide smaller exact damage before composition. Each changed
-rectangle uses two 8-row RGB565 buffers while PIO DMA sends the other buffer.
+rectangle uses two 8-row RGB565 buffers while DMA sends the other buffer.
 Common background rows are copied from raster templates in flash instead of
 being generated for every band.
 The buffers use the active stack and do not reduce permanent RAM. RLE checkpoints
 and a vertical command index let each band start at its own data. One panel
 address window stays open for each rectangle. Small animations still use direct
-partial redraws, and there is no antialiasing setting to manage. A scene or SPI
-failure stops UI input before an incomplete prompt can stay active.
+partial redraws, and there is no antialiasing setting to manage. A scene or
+panel failure stops UI input before an incomplete prompt can stay active.
 
-The display build runs the RP2350 at 160 MHz. A TX-only PIO program emits one
-serial bit every two cycles, for an 80 MHz panel clock. A complete 240×320
-RGB565 transfer has a 15.36 ms wire-time floor. Both of those numbers are past
-what the parts are rated for — the RP2350 is specified to 150 MHz and this
-project had recorded 62.5 MHz as the ST7789's write ceiling — so what that costs,
-and which of this repo's measurements stop covering this flavor, is written down
-in [limitations.md](../limitations.md). A key without a screen sets no clock and
-is unaffected.
+The CO5300 AMOLED is driven over its own serial interface; the rendering
+pipeline above (retained panel writes, tile-based damage tracking,
+double-buffered DMA) is unchanged from a screenless build's point of view. See
+[limitations.md](../limitations.md) for what this flavor's measurements cover.
 
 ## Try it without a board
 
 The screens on this page are not photographs — they are what `rsk_ui::render`
-draws, at the panel's own 240×320. The same renderer runs in a window:
+draws, at the panel's own resolution. The same renderer runs in a window:
 
 ```sh
 cargo run --manifest-path tools/emu/Cargo.toml --target "$HOST" -- --display
@@ -81,10 +78,9 @@ takes six taps to reach can be replayed instead of performed:
 The images themselves are regenerated with `rsk-emu --screenshots docs/images`
 when a screen changes.
 
-To run the compiled firmware itself, build the ordinary display image below,
-then launch it with `rsk-emu --image target/trustzone/combined.elf --display`.
-The window shows pixels captured from the firmware's PIO serial output. Mouse
-contacts become CST328 or CST3530 I2C reports; Space drives the board's wake GPIO. Add
+To run the compiled firmware itself, build the display image below, then launch
+it with `rsk-emu --image target/trustzone/combined.elf --display`. Mouse
+contacts become CST820 I2C reports; Space drives the board's wake GPIO. Add
 `--headless` for scripted runs. In image mode, tap-script hold and gap durations
 follow the emulated clock, so a slow host cannot turn a short contact into a
 long approval hold. See [display image testing](../testing.md#display-image-testing)
@@ -96,30 +92,15 @@ behaviour and touch calibration still require the board.
 
 ## Building and flashing
 
-Use the package for your board revision. Both use the same ST7789 display,
-but their touch controllers have different I²C addresses and register maps.
-With the wrong image the screen draws normally and touches do not register.
-
-| Board revision | Touch controller | I²C address | Nix package |
-|---|---|---|---|
-| V1 | CST328 | `0x1A` | `firmware-display` |
-| V2 | CST3530 | `0x58` | `firmware-display-v2` |
-
-Check the board silkscreen or the controller address to identify the revision.
-[Waveshare board specifications](https://www.waveshare.com/wiki/RP2350-Touch-LCD-2.8)
+The board is the **Waveshare RP2350-Touch-AMOLED-1.8 V2** (CO5300 AMOLED,
+CST820 touch, 16 MiB flash). Build the display image:
 
 ```sh
-nix build .#firmware-display     # V1 → result/firmware-display.uf2
-nix build .#firmware-display-v2  # V2 → result/firmware-display-v2.uf2
-
-# Build V2 from source with the TrustZone builder.
-nix develop -c env BOARD=waveshare-touch-lcd DISPLAY_TP_CHIP=cst3530 \
-  bash scripts/build.sh --features display
+nix build .#firmware-waveshare-amoled-18  # → result/firmware-waveshare-amoled-18.uf2
 ```
 
-The source build writes `target/trustzone/combined.uf2`. Omit
-`DISPLAY_TP_CHIP=cst3530` for V1. The board preset selects 16 MiB of flash
-and disables the addressable LED, freeing GPIO16 for the backlight.
+The source build writes `target/trustzone/combined.uf2`. See
+[hardware.md](../hardware.md) for the board details and flashing.
 
 The board's BAT_PWR button (GPIO25 by default) wakes and sleeps the panel.
 Sleeping blanks the screen, locks the on-device UI when a device PIN is set,

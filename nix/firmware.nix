@@ -41,10 +41,10 @@ let
     };
 
   # Compile-time knobs (docs/build.md) are declarative Nix args on `mkFirmware`
-  # — pure, no ambient env (see `firmware-pico` below and the exposed
-  # `lib.${system}.mkFirmware`). As a convenience each arg also falls back to
-  # the like-named env var, so `VIDPID=Pico nix build --impure .#firmware` works
-  # too — but an explicit Nix arg always wins and needs no `--impure`.
+  # — pure, no ambient env (see the exposed `lib.${system}.mkFirmware`). As a
+  # convenience each arg also falls back to the like-named env var, so
+  # `VIDPID=Pico nix build --impure .#firmware` works too — but an explicit Nix
+  # arg always wins and needs no `--impure`.
   envOr =
     k: default:
     let
@@ -344,39 +344,6 @@ in
         "--features"
         "strict-up,advertise-pqc"
       ];
-    };
-    # Worked example of a declarative identity preset — copy this and tweak the
-    # knobs for your own pinned config (vidpid / fwVersion / usbVid …).
-    firmware-pico = mkFirmware {
-      name = "firmware-pico";
-      vidpid = "Pico";
-    };
-    # Trusted-display flavor for the Waveshare RP2350-Touch-AMOLED-1.8: 16 MB
-    # flash, and the CO5300 panel is the status indicator instead of an
-    # addressable LED (LED_KIND=none), which also frees GPIO16 for the backlight.
-    firmware-display = mkFirmware {
-      name = "firmware-display";
-      flashSize = "16M";
-      ledKind = "none";
-      cargoFlags = [
-        "--features"
-        "display"
-      ];
-    };
-    # Default (feature-less, RS-Key identity) images for boards whose physical
-    # flash is not the 4 MB default — the geometry siblings of `firmware`. The
-    # FLASH_SIZE must match the chip (it is the embassy Flash const generic). A
-    # 2 MB board needs a shrunk KVMAIN so ≥1 MiB is left for code (build.rs
-    # assert_layout_fits); 16 MB keeps the default KVMAIN and only enlarges the
-    # (unused) code region. The KV store does not grow with flash by design.
-    firmware-2mb = mkFirmware {
-      name = "firmware-2mb";
-      flashSize = "2M";
-      kvmain = "896K";
-    };
-    firmware-16mb = mkFirmware {
-      name = "firmware-16mb";
-      flashSize = "16M";
     };
     firmware-waveshare-amoled-18 = mkFirmware {
       name = "firmware-waveshare-amoled-18";

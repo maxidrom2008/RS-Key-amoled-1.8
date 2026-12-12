@@ -28,7 +28,7 @@ The five dispositions are the roadmap's: `covered`, `equivalent`, `conditional`,
 row, because "the names look similar" is exactly how a false equivalence gets
 written. `equivalent` accepts ONE basis, [`SAME_FEATURES`], and it is machine
 checked: the two columns' derived per-crate cargo-feature closures must be
-equal. `firmware-display` cannot be equivalent to `firmware` under that rule,
+equal. `firmware-waveshare-amoled-18` cannot be equivalent to `firmware` under that rule,
 and neither can any `no-touch` package, whatever a reviewer believes.
 
 No disposition rests on prose. Each one asserts something about the tree —
@@ -1133,9 +1133,8 @@ def check_chains(placed):
 
     An equivalence is a claim ABOUT another column: it inherits that column's
     disposition for the same property, and one step is not where that ends. A
-    chain into a `gap` reaches nobody's judgement (`abrobot-4m` = `abrobot-16m`,
-    whose own cells are undecided) and a closed one never reaches anything at all
-    (`firmware-2mb` = `firmware-16mb` = `firmware-2mb`). Both were EXIT=0.
+    chain into a `gap` reaches nobody's judgement, and a closed chain never
+    reaches anything at all. Both were EXIT=0.
     """
     problems, split = [], {}
     for (pid, column), entry in placed.items():
@@ -1144,9 +1143,9 @@ def check_chains(placed):
         # Keyed on the COLUMN, and the pair `(column, same_as)` it used to be
         # keyed on was an escape: closure equality is an equivalence relation, so
         # a second cell had only to name a DIFFERENT identical-closure column to
-        # make a new key. Measured: a second `firmware-16mb` cell saying
-        # `same_as = "waveshare-one"` — which chains to the same `firmware` — was
-        # EXIT=0 for 5 more rows, its `why` free to contradict the first's.
+        # make a new key. Measured: a second cell saying `same_as` to a column
+        # that chains to the same base was EXIT=0 for more rows, its `why` free
+        # to contradict the first's.
         split.setdefault(column, set()).add(id(entry))
         seen, at = [column], entry.get("same_as")
         while True:
@@ -1442,7 +1441,7 @@ def check_evidence(root, where, pid, column, entry, own, names):
     refused outright. Measured before the rule was written — 89 cells would pass
     the two checks above today, and 9 of them name nothing but a `cargo build` or
     a `cargo clippy` row. `build firmware (display)` builds the exact image
-    `firmware-display` is and runs not one line of it, so `covered` on it asserts
+    `firmware-waveshare-amoled-18` is and runs not one line of it, so `covered` on it asserts
     that a statement HOLDS there on the strength of the compiler accepting the
     file. That is the same "a row that merely compiles the image counted" the
     owner-crate half was added for, one step in: the row now selects the right
@@ -1787,8 +1786,8 @@ def inert_knobs(root, column, env, crates):
     until they were read from the cargo invocation, and a knob was read out of
     the `env` prefix and never asked whether the command it prefixes can see it.
     Driven on this tree before the rule: `env FLASH_SIZE=16M cargo kani -p
-    rsk-fido --harness reset_keeps_the_pin_gate` carried `SEC-FIDO-006A` ×
-    `firmware-16mb` to `covered` at EXIT=0, on a package whose build script reads
+    rsk-fido --harness reset_keeps_the_pin_gate` carried a property ×
+    column to `covered` at EXIT=0, on a package whose build script reads
     `AAGUID` and nothing else. One such row per column and the maximal false
     ledger measures 37 -> 102 `covered` over eight of the ten knob-bearing
     columns, still at EXIT=0.
@@ -1846,9 +1845,9 @@ def knob_delta(column, other):
     """The build knobs the two columns do not agree on, as `key=value`.
 
     With the VALUE, because the names alone cannot see the edit that matters:
-    `waveshare-one` earns its equivalence by setting seven knobs to the values
-    `build.rs` already defaults to, and moving its `flash.size_mb` from 4 to 16
-    leaves the name list identical. No attempt is made to reconcile the two
+    a column earns its equivalence by setting knobs to the values `build.rs`
+    already defaults to, and moving one knob's value leaves the name list
+    identical. No attempt is made to reconcile the two
     spellings of one knob (a flake argument `flashSize`, a board key
     `flash.size_mb`) — that would be a mapping table going stale beside
     `build.rs`, and both spellings reaching the reader is the honest answer.

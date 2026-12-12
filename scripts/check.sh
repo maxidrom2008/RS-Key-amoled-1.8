@@ -629,7 +629,7 @@ run "partition table fences the store (16M)" partition_table_fences_the_store
 # the no-touch test image (see docs/build.md).
 #
 # `FLASH_SIZE=16M` because that is what the SHIPPED flavor is: `nix/firmware.nix`
-# gives `firmware-display` `flashSize = "16M"` and `ledKind = "none"` together,
+# gives `firmware-waveshare-amoled-18` `flashSize = "16M"` and `ledKind = "none"` together,
 # and this row used to compile the display feature at the DEFAULT 4 MB geometry —
 # a combination no published package is. The settling question on that matrix
 # column says so in as many words. It does not make the `SEC-DISP-*` rows

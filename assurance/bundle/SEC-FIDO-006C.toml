@@ -98,7 +98,6 @@ board_knobs = "BOARD unset, LED_KIND unset, the default 4 MB layout. None of the
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records in each of the five artifacts below, so the log and this line cannot disagree"
-equivalent_columns = ["firmware-pico", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 

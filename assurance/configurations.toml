@@ -47,9 +47,7 @@
 #                 most ONE `equivalent` cell — the KEY IS THE COLUMN, and it was
 #                 the pair (column, `same_as`): closure sameness is an
 #                 equivalence relation, so a second cell had only to name a
-#                 different identical-closure column to mint a new key, and a
-#                 second `firmware-16mb` cell pointing at `waveshare-one` (which
-#                 chains to the same `firmware`) added 5 cells at EXIT=0. A
+#                 different identical-closure column to mint a new key. A
 #                 second cell is one cell split in two whatever it names, and the
 #                 halves are free to argue opposite things
 #   conditional   claimed only under a stated condition
@@ -171,9 +169,8 @@ out-of-queue = [
 #                about what a torn PREFIX of the reset leaves, and the presence
 #                gate is upstream of the first sweep
 #   LED, vidpid, display.*   reach no P0-family statement at all
-# Those legacy rulings gave `waveshare-one` all 40 and `abrobot-4m` 36 because
-# only its presence source moved. They do not transfer to today's TrustZone
-# columns; the former identical-closure caps are historical. NO derivation can
+# Those legacy rulings do not transfer to today's TrustZone columns; the former
+# identical-closure caps are historical. NO derivation can
 # check any of that — nothing static sees a smaller KV region — so it stays prose,
 # and the rule the gate CAN hold is the one above it: one `equivalent` cell per
 # COLUMN, which is what stops a second cell appended below a refusal from quietly
@@ -197,8 +194,8 @@ columns = [
   "firmware-fips-pqc", "firmware-no-touch-pqc", "firmware-no-touch-fips",
   "firmware-no-touch-fips-pqc", "firmware-strong-pin",
   "firmware-strong-pin-pqc", "firmware-always-uv", "firmware-always-uv-pqc",
-  "firmware-strict-up", "firmware-strict-up-pqc", "firmware-pico",
-  "firmware-2mb", "firmware-16mb", "firmware-strict-config",
+  "firmware-strict-up", "firmware-strict-up-pqc",
+  "firmware-strict-config",
   "keygen-bench", "core1-stats", "bench", "fido-conformance", "ea-conformance-rpid",
   "largeblob-ext", "preview-sign",
 ]
@@ -306,8 +303,8 @@ build", and `release-build.yml` refuses to create a release carrying one. \
 # cells on purpose, and the earlier `equivalent` cells here were removed by the
 # gate rather than by opinion: `p0-launch` and `p0b` are tranche NAMES, not
 # property ids, so neither was a row of this matrix; an equivalence chains to a
-# `covered` cell and `waveshare-one` carries none, so there was nothing to
-# inherit; and the package column enables `display`, whose closure delta
+# `covered` cell and no column carries one for these tranches, so there was
+# nothing to inherit; and the package column enables `display`, whose closure delta
 # (`rsk-display`, `rsk-ui` and friends compile) refutes `same-cargo-features`
 # outright. Both columns are gaps with the questions below, which is the honest
 # disposition until evidence exists at these configurations.
@@ -323,12 +320,6 @@ The Secure IRQ worker, hardware-owned USB epochs, CMSE packet gateways, fatal \
 admission fencing and banked FP policy need evidence from this build. Crypto, \
 presence and reset image tests cover specific behavior. Resolve each property \
 against its current implementation and evidence before claiming coverage."""
-
-[[question]]
-column = "firmware-pico"
-owner = "contributor"
-settled_by = "evidence"
-text = "Which properties hold for the combined TrustZone image with the Pico USB identity? Its former legacy closure equivalence does not establish the new execution mode or its Non-secure composition."
 
 [[question]]
 column = "firmware-no-touch"
@@ -458,49 +449,6 @@ settled_by = "evidence"
 text = "As `firmware-strict-up`, on the combination with `advertise-pqc`."
 
 [[question]]
-column = "firmware-display"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-This column is NOT `default + display`: it also sets `flashSize = 16M` and \
-`ledKind = none`, and it re-routes user presence through the panel's \
-Approve/Deny instead of the button. Each non-display row therefore has to \
-answer three questions, not one — and the flash-geometry half is the same \
-16 MB question the board axis carries. It reaches the three `SEC-DISP-*` rows \
-too, which is why they are `gap` here and not `covered`: the ceremony's \
-evidence — `formal/Display.cfg`, the `rsk-ui`/`rsk-display` host tests and the \
-`check.sh` rows that compile the feature — was every bit of it produced at the \
-DEFAULT 4 MB geometry. The BUILD half is answered now: `build firmware \
-(display)` sets `FLASH_SIZE=16M` too, so the gate compiles the image this \
-column IS rather than a combination no package ships. The EVIDENCE half is \
-not, and that is what keeps these three at `gap` — `Display.cfg`, the \
-`rsk-ui`/`rsk-display` host tests and the three co-mutants all run at the \
-default geometry, and `BugPadSubstitutesForCard` runs in `rsk-fido` with no \
-display feature at all. Closing it takes evidence produced at this \
-configuration, or a `conditional` saying what the ceremony claim is \
-conditional on."""
-
-[[question]]
-column = "firmware-2mb"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-2 MB with `KVMAIN` shrunk to 896 K. Do the store properties' models take the \
-partition size as a parameter, and were they checked at the shrunk one? The \
-scope floors in `formal/floors.txt` are about model constants, not about the \
-device's own capacity."""
-
-[[question]]
-column = "firmware-16mb"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-16 MB with the default 1408 K `KVMAIN`. This is the geometry on which a whole \
-KV store survived a wipe the device reported as successful — so for every store \
-and boot row the question is not "does the code differ" (it does not) but "was \
-the evidence ever produced against this partition map"."""
-
-[[question]]
 column = "firmware-strict-config"
 owner = "contributor"
 settled_by = "evidence"
@@ -612,9 +560,10 @@ text = """
 The Waveshare RP2350-Touch-AMOLED-1.8 V2 board preset: QSPI CO5300 panel \
 (368×448), CST820 I2C touch, wake button on GPIO18 (active-low). Presence \
 remains BOOTSEL — the preset sets `presence.source = "bootsel"`, GPIO18 is \
-the display wake pin, not a presence source. The knob delta against \
-`waveshare-one` is the display pins, `flash.size_mb=16` and `led.kind=none`, \
-and no `check.sh` row builds `firmware` on this board at all. Does any \
+the display wake pin, not a presence source. The knob delta against the \
+default `firmware` column is the display pins, `flash.size_mb=16` and \
+`led.kind=none`, and no `check.sh` row builds `firmware` on this board at \
+all. Does any \
 P0-family statement depend on the QSPI panel wiring or CST820 touch \
 handling?"""
 

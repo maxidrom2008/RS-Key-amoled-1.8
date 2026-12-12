@@ -1160,16 +1160,16 @@ def test_a_fourth_flavor_added_everywhere_stays_green_and_moves_the_region(tree)
     before = tree.region()
     for old, new in (
         ("firmware firmware-pqc firmware-fips; do\n            out=",
-         "firmware firmware-pqc firmware-fips firmware-display; do\n            out="),
+         "firmware firmware-pqc firmware-fips firmware-extra; do\n            out="),
         ("firmware firmware-pqc firmware-fips; do\n            nix build",
-         "firmware firmware-pqc firmware-fips firmware-display; do\n            nix build"),
+         "firmware firmware-pqc firmware-fips firmware-extra; do\n            nix build"),
         ("build the 3 reproducible", "build the 4 reproducible"),
         ("rebuild all 3,", "rebuild all 4,"),
         ("all 3 flavors rebuilt", "all 4 flavors rebuilt"),
     ):
         tree.edit(WORKFLOW, old, new)
     tree.edit(NIX, "    firmware-fips = mkFirmware {",
-              "    firmware-display = mkFirmware { name = \"firmware-display\"; };\n"
+              "    firmware-extra = mkFirmware { name = \"firmware-extra\"; };\n"
               "    firmware-fips = mkFirmware {")
     tree.edit("docs/releases.md", "Three firmware images", "Four firmware images")
     tree.regenerate()

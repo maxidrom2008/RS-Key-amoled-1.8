@@ -139,12 +139,6 @@ board_knobs = "BOARD unset and LED_KIND unset — the default 4 MB layout, and n
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records, so the artifact and this line cannot disagree"
-# THREE equivalent columns, not two, and the third is the difference from both
-# existing bundles: `docs/assurance-matrix.md:77` derives `cov` on column 01 and
-# `equ` on 15, 27 and 30. All three are knob-only columns whose cargo-feature
-# closure is the default build's, and a model check plus a host-test slice reads
-# no board preset.
-equivalent_columns = ["firmware-pico", "abrobot-4m", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 
@@ -352,7 +346,7 @@ r_fix_arm_never_run = "THE RUN HAS HAPPENED, so this row's name is now its histo
 m_store_support = "formal/RSKeyStore.tla:47 declares `Supports RSKeySecurityState!NoUnmanageableCredential — SEC-FIDO-005`, and assurance_gate validates that edge. It is a DECLARED support and not a run: no configuration of the store model checks this invariant, and what the store model asserts is its own SEC-STORE invariants — the record-level facts (a torn write lands the old value or the new one; a deleted file's metadata does not linger) that the EF_RP and EF_CRED records of this property rest on"
 k_no_bounded_proof = "the obligation with NO machine-checked source evidence is the implication over an arbitrary interleaving of flash outcomes, and it has none because no `#[kani::proof]` in this tree names the invariant or draws an EF_CRED/EF_RP pair — `crates/rsk-fido/src/credmgmt_kani.rs`'s four harnesses are three of SEC-FIDO-001's Begin decisions and one of SEC-FIDO-003's, and `crates/rsk-fs/src/powercut_kani.rs`'s four are the store's own tears one layer below the records. So `kani = 0` is correct and not unfilled, in the same sense SEC-FIDO-007's is and for a different reason: there the neighbouring harnesses are deliberately wider than the invariant, here there is no neighbour. What would close it is named in property.subjects_absent_reading, and writing it is stage 4's call — a harness would move the derived column and the status word with it, which a bundle may not do"
 t_trace = "no TraceSecurity configuration checks this invariant and none of the recorded session's fields projects `store.cred` or `store.rpent`, so the trace axis is `0 of 0` rather than a zero over a denominator. That is an absence with a consequence worth stating: every verdict in this bundle is a claim about the MODEL and the two host tests, and nothing here compares either against a recorded device session"
-m_matrix_cells = "docs/assurance-matrix.md:77 claims this property on four cells of thirty-one — one covered (`firmware`) and three equivalent (`firmware-pico`, `abrobot-4m`, `waveshare-one`) — and this bundle settles none of the remaining twenty-seven: a model check and a host-test slice read no board preset, no flash geometry and no cargo feature"
+m_matrix_cells = "docs/assurance-matrix.md claims this property on the covered (`firmware`) cell and the board-preset columns; the historical equivalent cells (`abrobot-4m`, `waveshare-one`) are deleted board presets. This bundle settles none of the remaining cells: a model check and a host-test slice read no board preset, no flash geometry and no cargo feature"
 
 # The gates, each with the number it derives today. Derived live for this bundle
 # rather than copied from a sibling.

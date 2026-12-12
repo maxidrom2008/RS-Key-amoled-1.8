@@ -168,35 +168,14 @@ device for electrical behavior, real power cycles and on-device timing.
 
 ### Display image testing
 
-`tools/emu/image_display.py` runs a CST328 (V1) or CST3530 (V2) display
-image with the modeled panel and touch input. Its ceremony cases check approve, deny,
-cancel, and a hold too short to approve. Other cases exercise stale touch,
-press and release behavior, deadlines, and on-device PIN entry for FIDO
-and CCID. The driver checks both the visible prompt and the host reply.
-The PIN cases distinguish digits shown on the device from the result
-returned through the transport.
-
-| Selector | Assertion |
-|---|---|
-| `ceremonies` | Deny and cancel produce their host statuses. A short hold cannot approve sign-in. Approval returns a usable credential or assertion. |
-| `stale` | A queued touch from an earlier prompt cannot approve a new one. |
-| `physical` | A slide, lift or cancel from another channel does not authorize the pending request. |
-| `timeout` | The image clock expires the prompt and the host receives the terminal response. |
-| `pin` | Device PIN setup, mismatch, cancellation, retries and recovery across reboot follow policy. |
-| `fido-pin` | ClientPIN obtains a token via the display and uses it in an authenticated command. |
-| `ccid-pin` | CCID Secure PIN operations reach the applet with the expected PIN handling. |
-
-Run a single case from the Nix shell with a combined image built for the
-display board and a native `rsk-emu` binary. For example, for a denial:
-
-```sh
-python tools/emu/image_display.py --emulator "$emu" --image "$elf" \
-  --work target/display-deny --only ceremonies --case deny
-```
-
-The headless test feeds events to the emulator's input queue. A physical
-panel run still checks its controller, touch alignment, hold timing and
-the browser's behavior after the authenticator answers.
+The emulator models the board's CST820 touch controller on I2C1 and
+reports contacts in the panel's 368×448 pixel space; the CO5300 panel
+itself is not modelled, so an `--image` run has no display window. Drive
+the firmware through the modeled touch registers with `--taps` /
+`--taps-port` scripts. The full mechanism, flags and ceremony/PIN cases
+are documented in [tools/emu/README.md](../tools/emu/README.md). A
+physical panel run still checks its controller, touch alignment, hold
+timing and the browser's behavior after the authenticator answers.
 
 ## Storage and failure injection
 

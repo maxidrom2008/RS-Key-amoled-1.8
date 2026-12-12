@@ -179,7 +179,7 @@ STORE = """impl<S: Storage> Fs<S> {
 MATRIX = """| # | Configuration | Kind | Published |
 |---|---|---|---|
 | 01 | `firmware` | package | yes |
-| 16 | `firmware-display` | package | yes |
+| 16 | `firmware-waveshare-amoled-18` | package | yes |
 | 25 | `largeblob-ext` | feature | n/a |
 """
 

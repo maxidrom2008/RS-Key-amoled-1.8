@@ -70,9 +70,6 @@ board_knobs = "none — BOARD unset, LED_KIND unset, the default 4 MB layout"
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "Mac17,8, 18 cores, 48 GiB, macOS 27.0"
-# The two columns the matrix derives this evidence onto, and the reason: an
-# identical cargo feature closure, not a second run.
-equivalent_columns = ["firmware-pico", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 

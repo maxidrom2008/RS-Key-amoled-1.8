@@ -60,7 +60,7 @@ mod worker;
 compile_error!(
     "the `display` build requires LED_KIND=none (the CO5300 panel replaces the LED \
      and its backlight uses GPIO16); build with `LED_KIND=none ... --features \
-     display` — the `firmware-display` nix flavor sets this for you"
+     display` — the `firmware-waveshare-amoled-18` nix flavor sets this for you"
 );
 
 use flash_storage::FLASH_SIZE;

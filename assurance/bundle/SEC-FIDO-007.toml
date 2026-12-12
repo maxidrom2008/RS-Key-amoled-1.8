@@ -114,11 +114,6 @@ board_knobs = "none — BOARD unset, LED_KIND unset, the default 4 MB layout"
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records, so the artifact and this line cannot disagree"
-# NOT the same list as SEC-FIDO-001's, and the difference is the point: this
-# property's evidence is a model check plus a host-test slice, neither of which
-# reads a board preset or a flash geometry, so the equivalence is over the whole
-# column set except the six feature columns the matrix already holds as gaps.
-equivalent_columns = ["firmware-pico", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 

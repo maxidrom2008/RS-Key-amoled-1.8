@@ -119,14 +119,14 @@ op = "SetPin"
 file = "crates/rsk-fido/src/clientpin.rs"
 function = "store_local_pin"
 op = "SetPin"
-column = "firmware-display"
+column = "firmware-waveshare-amoled-18"
 why = "only crates/rsk-display calls it, and `display` is what pulls that crate in"
 
 [[persistent_writer]]
 file = "crates/rsk-fido/src/clientpin.rs"
 function = "spend_and_verify_local_pin"
 op = "Noop"
-column = "firmware-display"
+column = "firmware-waveshare-amoled-18"
 why = "the panel's door onto the EF_PIN retry counter; RSKeySecurityState models it as LocalPinGuard"
 
 [[persistent_writer]]

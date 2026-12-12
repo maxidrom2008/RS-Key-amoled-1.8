@@ -82,8 +82,6 @@ board_knobs = "BOARD unset, LED_KIND unset, the default 4 MB layout — none of 
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records in every TLC artifact below, so the log and this line cannot disagree"
-equivalent_columns = ["firmware-pico", "waveshare-one"]
-inequivalent_columns = "firmware-always-uv and firmware-always-uv-pqc are NOT equivalent to this column for this clause, and saying so is half the bundle. On those the compiled default inverts, the record's presence means the gate is OFF, and the clause has no falsifying state in the model at all. assurance/configurations.toml:689-720 carries the open question for the first of them and names this property in it"
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 

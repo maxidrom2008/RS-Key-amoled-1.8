@@ -122,13 +122,6 @@ board_knobs = "BOARD unset and LED_KIND unset, so `firmware/build.rs` resolves i
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64, Azul Systems 1.8.0_492 — the figure the TLC banner records in all twelve logs, so the artifacts and this line cannot disagree; `formal/runs.toml` names the part as Apple M5 Pro"
-# THREE, where both worked examples have two, and the third is derived rather
-# than assumed: `assurance/configurations.toml` gives this property a `covered`
-# cell on `firmware` and `equivalent` cells on three columns, against
-# SEC-FIDO-001's two. `abrobot-4m` is the difference, and the reason it is
-# claimable here and not there is that its knob delta is an LED and a presence
-# SOURCE — and no conjunct of this invariant reads a presence source.
-equivalent_columns = ["firmware-pico", "waveshare-one", "abrobot-4m"]
 tlc_run = "the safety tier of `formal/runs.toml`, recorded at `b819ee5949022b92229e25dfdc2930211e29e013` on 2026-08-30. `git diff b819ee5..HEAD -- formal/*.tla formal/*.cfg formal/*.sh` is EMPTY, so those verdicts describe the model at this bundle's commit. Against the WORKING TREE they do not, in one direction only: build.tree_state records that a sibling slice has added invariants to Shipped.cfg's INVARIANTS block, which widens what that configuration checks and cannot change whether this invariant held over the same state space"
 kani_run = "not run here. Both harness verdicts are read out of `assurance/bundle/logs/kani-state-tier.log.gz`, taken at `f52b720` for SEC-FIDO-001. `git diff f52b720..HEAD` over the two harness files is COMMENT-ONLY — eight changed lines, every one a citation line number inside a `//` or `///` — and `state.rs`, `credmgmt.rs` and `pinproto.rs`, the three production files they drive, are byte-identical"
 

@@ -38,6 +38,12 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 ## [Unreleased]
 
+### Changed
+
+- **bcdDevice → 0x0BFE.** Comment-only change in `compile_error!` message
+  (renamed `firmware-display` → `firmware-waveshare-amoled-18`). No behaviour
+  change; bump owed because bcdDevice counts builds.
+
 ### Added
 
 - `waveshare-amoled-18` board preset (Waveshare RP2350-Touch-AMOLED-1.8 V2:

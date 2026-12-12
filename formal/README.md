@@ -3154,13 +3154,12 @@ than a settled abstraction.
   mutant here fires at. Nothing in the roster probes above two anywhere. That is
   a measurement of the roster, not a proof about defects it does not contain.
   **Disposition: bounded-elsewhere** — `formal/scopes.txt`
-  `RSKeySecurityState/Channels` (minimum 2, measured on
-  `NoAuthorizationBypass`); `formal/scopes.txt` `RSKeySecurityState/RPs`
-  (minimum 1, measured on `NoUnmanageableCredential`). The cardinality is
-  bounded where it was measured: `RSKeySecurityState/Channels` records the two
-  channels `BugCmWalkIgnoresChannel` needs, and `RSKeySecurityState/RPs` the
-  single relying party every mutant of this roster fires at, so narrowing either
-  below its recorded minimum is a red row rather than a quieter run.
+  `RSKeySecurityState/Channels`; `formal/scopes.txt` `RSKeySecurityState/RPs`.
+  The cardinality is bounded where it was measured: `RSKeySecurityState/Channels`
+  records the two channels `BugCmWalkIgnoresChannel` needs, and
+  `RSKeySecurityState/RPs` the single relying party every mutant of this roster
+  fires at, so narrowing either below its recorded minimum is a red row rather
+  than a quieter run.
 - **Permission sets are the five a host actually requests**, not all 16 subsets
   (`PermSets`); `largeBlobWrite` is modelled as the empty set that
   `consume_after_user_presence` leaves behind. A defect reachable only from an
@@ -3186,11 +3185,11 @@ than a settled abstraction.
   window always applies; a display build bypasses it by design (`reset.rs:37`)
   and that path is unmodelled.
   **Disposition: open-obligation** — `assurance/configurations.toml` — the
-  `firmware-waveshare-amoled-18` settling question. The display build's presence path is not
-  modelled here at all, and the obligation is open where it belongs: the
-  `firmware-waveshare-amoled-18` column of the build-configuration matrix carries the
-  settling question a panel that bypasses the reset window has to be answered
-  in.
+  `firmware-waveshare-amoled-18` settling question. The display build's presence
+  path is not modelled here at all, and the obligation is open where it belongs:
+  the `firmware-waveshare-amoled-18` column of the build-configuration matrix
+  carries the settling question a panel that bypasses the reset window has to be
+  answered in.
 - **A registration with a PIN set and no token — CLOSED, and what is left of it
   is one conjunct.** CTAP 2.1 §6.1.2 steps 7/10 serve a NON-discoverable
   credential on presence alone even where a PIN is set

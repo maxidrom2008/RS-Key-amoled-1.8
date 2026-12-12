@@ -30,7 +30,7 @@ jobs:
       - name: Check for changes
         id: check
         run: |
-          if git diff --quiet formal/README.md; then
+          if git diff --quiet "formal/README.md"; then
             echo "changed=false" >> $GITHUB_OUTPUT
           else
             echo "changed=true" >> $GITHUB_OUTPUT

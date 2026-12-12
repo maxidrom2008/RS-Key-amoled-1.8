@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["firmware", "firmware/trustzone/nonsecure", "rsk-wipe", "crates/rsk-sdk", "crates/rsk-fs", "crates/rsk-usb", "crates/rsk-crypto", "crates/rsk-fido", "crates/rsk-openpgp", "crates/rsk-rsa", "crates/rsk-ec", "crates/rsk-sha512", "crates/rsk-sha256", "crates/rsk-devconf", "crates/rsk-mgmt", "crates/rsk-oath", "crates/rsk-otp", "crates/rsk-piv", "crates/rsk-x509", "crates/rsk-rescue", "crates/rsk-vendor", "crates/rsk-device", "crates/rsk-display", "crates/rsk-store", "crates/rsk-led", "crates/rsk-phy", "crates/rsk-ui", "crates/rsk-bip39", "crates/rsk-slip39", "crates/rsk-mldsa", "crates/rsk-bench", "crates/rsk-secret"]
+members = ["firmware", "firmware/trustzone/nonsecure", "rsk-wipe", "crates/rsk-sdk", "crates/rsk-fs", "crates/rsk-usb", "crates/rsk-crypto", "crates/rsk-fido", "crates/rsk-openpgp", "crates/rsk-rsa", "crates/rsk-ec", "crates/rsk-sha512", "crates/rsk-sha256", "crates/rsk-devconf", "crates/rsk-mgmt", "crates/rsk-oath", "crates/rsk-otp", "crates/rsk-piv", "crates/rsk-x509", "crates/rsk-rescue", "crates/rsk-vendor", "crates/rsk-device", "crates/rsk-display", "crates/rsk-co5300", "crates/rsk-store", "crates/rsk-led", "crates/rsk-phy", "crates/rsk-ui", "crates/rsk-bip39", "crates/rsk-slip39", "crates/rsk-mldsa", "crates/rsk-bench", "crates/rsk-secret"]
 
 default-members = ["firmware", "rsk-wipe", "crates/*"]
 
@@ -65,6 +65,9 @@ rsk-vendor = { path = "crates/rsk-vendor" }
 # The applet wiring shared by the firmware and the emulator.
 rsk-device = { path = "crates/rsk-device" }
 rsk-display = { path = "crates/rsk-display" }
+# CO5300 QSPI panel driver for the Waveshare AMOLED-1.8 V2 — window geometry +
+# nibble-packing wire format, host-tested; the firmware's PIO/DMA transport drives it.
+rsk-co5300 = { path = "crates/rsk-co5300" }
 # The two-partition sequential-storage backend the device runs.
 rsk-store = { path = "crates/rsk-store" }
 rsk-led = { path = "crates/rsk-led" }

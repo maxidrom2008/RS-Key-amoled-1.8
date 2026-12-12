@@ -125,9 +125,6 @@ board_knobs = "BOARD unset, LED_KIND unset, the default 4 MB layout — and noth
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records in every artifact below, so this line and the logs cannot disagree"
-# A model check plus a host-test slice read no board preset and no flash
-# geometry, so the two feature-identical columns carry the same evidence.
-equivalent_columns = ["firmware-pico", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 
@@ -346,7 +343,7 @@ k_absent = "no bounded proof, no fuzz target and no tests/*.py exercises this in
 gate_ghost = "ghost-gate: ok — 21 action(s) record NoAuthorizationBypass over 24 route(s), consulting 11 guard(s) — unchanged by this bundle, and transcribed because the roster rule demands every gate line whether or not this property moved it. It is also the line that does NOT cover this property, for the reason `g_ghost_ledger` gives"
 gate_ledger = "token-refinement-gate: GREEN keys=2 api=16 volatile=12/11 persistent=15/5 outcomes=7/6 walk=4 softlock=14 window=2 testonly=3 — the ledger owns the session token's axes, and the persistent grant is not one of them, so none of the production sites this bundle enumerates appears in it"
 gate_assumption = "assumption-gate: 5 standing assumption(s) AlwaysUvShipped TRUE=5 FALSE=91 ForceChangeModelled TRUE=3 FALSE=93 PowerOnClearsScratch2 TRUE=11 FALSE=4 RekeyOrderModelled TRUE=2 FALSE=13 WidePerms TRUE=3 FALSE=93 — three of the five have an arm that asserts this invariant, which is more than most MODELLED-ONLY rows have; PowerOnClearsScratch2 and RekeyOrderModelled both live in RSKeyBootHardening and the overlap with the configurations checking this one is empty for each"
-gate_matrix = "matrix-gate: ok — 41 P0-family properties × 35 build configurations = 1435 cells (0 covered, 0 equivalent, 0 conditional, 115 out-of-scope, 1320 gap) — UNCHANGED by this bundle: a model check, a review and a host-test slice read no board preset and no flash geometry, so nothing here settles a cell"
+gate_matrix = "matrix-gate: ok — 41 P0-family properties × 28 build configurations = 1148 cells (0 covered, 0 equivalent, 0 conditional, 91 out-of-scope, 1057 gap) — UNCHANGED by this bundle: a model check, a review and a host-test slice read no board preset and no flash geometry, so nothing here settles a cell"
 gate_registry = "assurance-gate: SEC-FIDO-004 NoAccessibleSecretWithoutGate MODELLED-ONLY cfgs=39 mut=2 co=2 kani=0 fuzz=0 rust=2 test=0 — and every one of those numbers has a reading in this file. `rust` counts files that mention the name, not owners; `mut` counts the two invariant-isolating configurations, both of which fall on the same clause; `co` counts two code twins that patch one file between them; `kani` is correct rather than unfilled"
 
 # ---- 6. Raw artifact or log --------------------------------------------------
@@ -424,7 +421,7 @@ sha256 = "13928ba3caee7642ada6584f3fcd795c3d23b596f97ec7edbd06c4d81dfca799"
 # slice id at all — and one needs no registry change because it reuses the id
 # SEC-FIDO-007's bundle uses for the same standing assumption. The three new
 # entries are proposed rather than written: `assurance/platform.toml` is not this
-# bundle's file, and `scripts/platform_gate.py:1894-1922` will be RED against every
+# bundle's file, and `scripts/platform_gate.py:1898-1926` will be RED against every
 # `AS-F004-*` id below until the integrator merges them.
 
 [[assumption]]

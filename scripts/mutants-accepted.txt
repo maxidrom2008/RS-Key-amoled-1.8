@@ -312,13 +312,9 @@ crates/rsk-openpgp/src/dobj.rs: replace < with <= in DoWriter<'a, S>::emit_do
 [empty-tlv-buffer-boundary] At lp == written the positive length header cannot also satisfy lp + n + body <= out.len(), so close takes its existing failure arm under either comparison.
 crates/rsk-openpgp/src/dobj.rs: replace < with <= in DoWriter<'a, S>::close
 
-[raster-and-touch-lanes] The raster palette index occupies bits above the three run-length bits. CST328 coordinates join byte/nibble lanes, and CST3530 coordinates join low bytes with high nibbles; OR and XOR therefore encode identical values.
+[raster-lanes] The raster palette index occupies bits above the three run-length bits; OR and XOR therefore encode identical values.
 crates/rsk-ui/src/scene.rs: replace | with ^ in Scene::finish_run
 crates/rsk-ui/src/scene.rs: replace | with ^ in Scene::finish_run
-crates/rsk-ui/src/touch.rs: replace | with ^ in parse_cst328
-crates/rsk-ui/src/touch.rs: replace | with ^ in parse_cst328
-crates/rsk-ui/src/touch.rs: replace | with ^ in parse_cst3530
-crates/rsk-ui/src/touch.rs: replace | with ^ in parse_cst3530
 
 [dma-clamp-equality] At rows == PANEL_H both arms return that same height; its u16 cast is exact.
 crates/rsk-ui/src/scene.rs: replace > with >= in dma_band_height

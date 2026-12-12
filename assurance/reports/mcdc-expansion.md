@@ -623,7 +623,7 @@ the private NS control future while the ordinary task owns the real SETUP;
 it observes busy without acquiring a ticket. That component does not establish
 concurrent control requests from the ordinary serialized USB task.
 
-Quad flash measurements use the existing waveshare-one/4MiB profile and an
+Quad flash measurements use the board profile and an
 isolated Puya P25Q32H observer. Its bounded model covers the non-D, unlocked
 volatile-QE sequence and checks 12 QMI tests; the product pins remain unchanged.
 The model follows the [P25Q32H V1.4 data sheet](https://www.puyasemi.com/download_path/%E6%95%B0%E6%8D%AE%E6%89%8B%E5%86%8C/Flash/P25Q32H_Datasheet_V1.4.pdf),

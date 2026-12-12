@@ -203,7 +203,7 @@ def table(parsed):
                 name = key[len(BOUND) :]
                 out.append(
                     {
-                        "bundle": str(rel),
+                        "bundle": rel.as_posix(),
                         "property": pid,
                         "invariant": invariant,
                         "index": index,

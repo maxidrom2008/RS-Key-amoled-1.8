@@ -38,6 +38,83 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 ## [Unreleased]
 
+### Changed
+
+- **bcdDevice → 0x0BFE.** Comment-only change in `compile_error!` message
+  (renamed `firmware-display` → `firmware-waveshare-amoled-18`). No behaviour
+  change; bump owed because bcdDevice counts builds.
+
+### Added
+
+- `waveshare-amoled-18` board preset (Waveshare RP2350-Touch-AMOLED-1.8 V2:
+  QSPI CO5300 panel, CST820 touch) and its `firmware-waveshare-amoled-18`
+  Nix package. The assurance matrix now carries settling questions for both
+  columns instead of the broken `equivalent` cells the first draft claimed —
+  `p0-launch`/`p0b` are tranche names, not property rows, and the package
+  column's `display` closure delta refutes `same-cargo-features` outright.
+- **bcdDevice → 0x0BF7.** The waveshare-amoled-18 board table and its
+  QSPI pin plumbing in firmware/build.rs are build inputs that reach the
+  image, so the counter moves with them; existing boards keep their behaviour.
+- **CST820 touch driver** for the waveshare-amoled-18 board. The board table
+  already declared `tp_chip = "cst820"`, but `firmware/src/display.rs` had no
+  matching branch, so the chip silently fell into the CST328 path (wrong address,
+  wrong report format). The new `display_tp = "cst820"` branch drives the chip at
+  I2C address 0x15 — 20 ms reset low phase, point-mode init sequence, six-byte
+  report polled from register `0x01` with no ack mechanism — and `crates/rsk-ui`
+  carries the host-tested `parse_cst820`. The CST328/CST3530 paths are unchanged.
+  **bcdDevice → 0x0BFA.**
+- **CO5300 QSPI-PIO panel driver** for the waveshare-amoled-18 board.
+  `crates/rsk-co5300` carries the wire format — window addressing, the PIO
+  nibble packing, RGB565 conversion — with host tests; the firmware driver in
+  `firmware/src/display_panel_co5300.rs` drives the 368×448 panel over 4-bit
+  QSPI (PIO TX-only + DMA), and `firmware/src/display.rs` selects it by board.
+  **bcdDevice → 0x0BF9** (0x0BF8 for the driver, +1 for the rustfmt pass that
+  followed it; bcdDevice counts builds, not just behaviour changes).
+
+### Removed
+
+- **Single-board fork.** This fork now targets one board — the Waveshare
+  RP2350-Touch-AMOLED-1.8 V2 (CO5300 QSPI + CST820 touch). Removed the ST7789
+  panel driver (`firmware/src/display_panel.rs`), the emulator's
+  `image_display`/`panel` modules, and the non-AMOLED board tables; the CO5300
+  and CST820 paths are unchanged. **bcdDevice → 0x0BFC.** The removal moves
+  image-reachable code in `firmware/` and `crates/rsk-ui`, so the build counter
+  moves with it.
+
+### Fixed
+
+- `firmware/build.rs` bakes the QSPI panel pins (`PK_QSPI_SCLK`,
+  `PK_QSPI_DIO0..3`, `PK_DSI_PWR_EN`) with literal `env::var` reads so the
+  assurance gate's lex can match them against their
+  `rerun-if-env-changed` declarations; the macro-expanded reads it replaces
+  were invisible to the gate.
+- **CO5300 driver compile fix.** embassy-time 0.5's `Duration` has no `ZERO`
+  constant, and the ten register writes in `firmware/src/display_panel_co5300.rs`
+  used it; the new `waveshare-amoled-18` CI row is the first to build that file,
+  so the error surfaced there. They now hold with a named `NO_HOLD`
+  (`Duration::from_ticks(0)`) — the same zero wait, refactor, no behaviour
+  change. **bcdDevice → 0x0BFB.**
+- **Presence-timeout unused-import expect gate.** The `expect(unused_imports)`
+  on the `MIN_TIMEOUT_SECS` re-export in `firmware/src/presence.rs` was gated on
+  the `no-touch` feature, so the `waveshare-amoled-18` board — `led_kind = "none"`,
+  no `display`, no `no-touch` — failed the S/wipe clippy row on an unused import.
+  Dropping the `no-touch` clause fixes it; the re-export and the generated image
+  are unchanged — refactor, no behaviour change. **bcdDevice → 0x0BFD.**
+
+### Security
+
+- **p521 0.14.0 → 0.14.1**, with `ecdsa` 0.17.0 → 0.17.1 and `elliptic-curve`
+  0.14.1 → 0.14.3 pulled along in the same 0.14 EC generation. RUSTSEC-2026-0662
+  (`p521` can leak private keys used with the digest/prehash signing APIs, no
+  fixed release before 0.14.1) failed the `cargo-audit (SCA)` row from
+  2026-12-09. The three `cargo-vet` exemptions move with the locks in all three
+  workspaces. Host-only dependency bump: no firmware behaviour change, so no
+  `bcdDevice` bump.
+- **tui: serde_json 1.0.150 → 1.0.157.** RUSTSEC-2026-0649 (RawValue
+  deserialization from a map skips JSON validation) and RUSTSEC-2026-0650
+  (parsing `Value` from untrusted input can overflow the stack) both fixed in
+  1.0.157; the `cargo-audit (tui SCA)` row failed on them from 2026-12-06.
+
 ## [0.5.0] - 2026-12-03
 
 <!-- @increase-anti-rollback-epoch{"reason": "Older firmware can restore the vendor PIN bypass, P-521 signing defect and weak RSA prime generation."} -->

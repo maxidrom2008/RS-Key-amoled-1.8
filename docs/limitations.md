@@ -182,8 +182,7 @@ can resolve to fixed releases.
   on the external flash bus can serve different bytes at those stages.
   The combined firmware and its working memory exceed the available
   SRAM. RP2354 puts flash inside the package, which removes the exposed
-  external flash chip from that attack path. The FIDO2 demonstration on
-  Romu used Bitmerse's RS-Key port. See [Hardware](hardware.md) and the
+  external flash chip from that attack path. See [Hardware](hardware.md) and the
   [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf).
 - **TrustZone separates USB framing from Secure services.** Secure owns
   the USB controller and lifecycle, applets, storage and OTP. Non-secure
@@ -201,11 +200,9 @@ can resolve to fixed releases.
   [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf).
 - **The display build runs beyond the nominal clock ratings.** It sets
   the RP2350 to 160 MHz, above the 150 MHz rating. The write-only PIO link
-  clocks the panel at 80 MHz. The ST7789T3 specifies a minimum serial
-  write cycle of 16 ns (62.5 MHz). The driver cannot read back pixels to
+  clocks the panel at 80 MHz. The driver cannot read back pixels to
   detect a panel transfer error. Measurements apply to the clock and
-  board used. See the [trusted display guide](guides/display.md) and
-  [ST7789T3 datasheet](https://files.waveshare.com/wiki/2inch%20Capacitive%20Touch%20LCD/ST7789T3_SPEC_V1.0.pdf).
+  board used. See the [trusted display guide](guides/display.md).
 
 ## Protocol / compatibility
 

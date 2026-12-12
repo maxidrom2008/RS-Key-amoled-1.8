@@ -64,7 +64,7 @@ Cargo's `CARGO_ENCODED_RUSTFLAGS` and `RUSTFLAGS` override the flags from
 merge the target configuration instead.
 
 ```sh
-nix develop -c env BOARD=waveshare-one USB_PRODUCT="RS-Key local build" \
+nix develop -c env BOARD=waveshare-amoled-18 USB_PRODUCT="RS-Key local build" \
   FEATURES=strong-pin bash scripts/build.sh -F strict-config --offline --jobs 4
 
 nix develop -c bash scripts/build.sh \
@@ -115,7 +115,7 @@ selected, the build uses the defaults below.
 
 | Variable | Default | Accepted values and effect |
 |---|---|---|
-| `BOARD` | unset | `abrobot-4m`, `abrobot-16m`, `romu`, `seeed-xiao`, `tenstar-usb`, `waveshare-one`, `waveshare-touch-lcd`. Use the file stem, without `.toml`. |
+| `BOARD` | unset | `waveshare-amoled-18`. Use the file stem, without `.toml`. |
 | `VIDPID` | `RSKey` | USB identity preset. `RSKey` is `0x1209:0xF1D2`. Other presets are `Pico`, `Dev`, `Yubikey5`, `YubikeyNeo`, `YubiHSM`, `NitroHSM`, `NitroFIDO2`, `NitroStart`, `NitroPro`, `Nitro3`, `Gnuk` and `GnuPG`. Use vendor presets for local interop. |
 | `USB_VID`, `USB_PID` | from preset | 16-bit IDs in decimal or `0xHHHH` form. Either half can override the preset independently. |
 | `USB_MANUFACTURER`, `USB_PRODUCT` | `RS-Key`, `RS-Key Security Key` for the default identity | Descriptor strings. An effective Yubico VID uses the built-in Yubico reader strings unless `EF_PHY` supplies a string override. |
@@ -123,7 +123,7 @@ selected, the build uses the defaults below.
 | `XOSC_DELAY_MULT` | `128` | `1..=1024`. Crystal oscillator startup delay multiplier. |
 | `FLASH_SIZE` | `4M` | Physical flash size, in bytes, hex, or with a `K` or `M` suffix. Must be 4 KiB aligned and at most 16 MiB. |
 | `KVMAIN` | `1408K` | Main-store capacity. Same size syntax as `FLASH_SIZE`, 4 KiB aligned, at least 128 KiB. Preserve the layout when updating a provisioned device. |
-| `LED_KIND` | `ws2812` | `ws2812`, `gpio`, `pimoroni`, `rgb_gpio` (Romu), or `none`. `rgb_gpio` fixes the backend to Romu's GPIO29/28/27 wiring. `none` omits the status LED support and is required by the display build. |
+| `LED_KIND` | `ws2812` | `ws2812`, `gpio`, `pimoroni`, `rgb_gpio`, or `none`. `rgb_gpio` fixes the backend to the GPIO29/28/27 wiring. `none` omits the status LED support and is required by the display build. |
 | `LED_PIN` | `16` | GPIO 0–29 for the WS2812 data line or GPIO status LED. Pimoroni PWM uses its fixed pins. |
 | `LED_ORDER` | `rgb` | `rgb` or `grb` wire order for addressable LEDs |
 | `LED_POWER_PIN` | `none` | `none` or GPIO 0–29, held high to power a gated LED rail. Use a pin distinct from the status LED and presence input. |
@@ -138,17 +138,14 @@ selected, the build uses the defaults below.
 
 Boolean GPIO settings also accept `true/false`, `yes/no` and `on/off`.
 For display boards, the `PK_DISPLAY_*` overrides below take precedence
-over the corresponding `[display]` TOML settings. `DISPLAY_TP_CHIP`
-overrides `[display].tp_chip`.
+over the corresponding `[display]` TOML settings.
 
 | Variable | Fallback | Setting |
 |---|---|---|
 | `PK_DISPLAY_SPI_FREQ_HZ` | `80000000` | Panel PIO serial clock. The firmware requires half its fixed 160 MHz system clock. |
-| `PK_DISPLAY_CS`, `PK_DISPLAY_DC`, `PK_DISPLAY_RST` | `13`, `14`, `15` | Panel control GPIOs |
+| `PK_DISPLAY_CS`, `PK_DISPLAY_RST` | `9`, `15` | Panel control GPIOs |
 | `PK_DISPLAY_BL_PIN`, `PK_DISPLAY_BL_PWM_SLICE`, `PK_DISPLAY_BL_PWM_CHANNEL` | `16`, `0`, `0` | Backlight GPIO, PWM slice and channel. Use a supported tuple from the board wiring. |
-| `DISPLAY_TP_CHIP` | `cst328` | Use `cst328` for Waveshare V1 or `cst3530` for V2. |
-| `PK_DISPLAY_TP_RST`, `PK_DISPLAY_I2C_FREQ_HZ` | `17`, `400000` | Touch controller reset GPIO and I²C clock |
-| `PK_DISPLAY_INVERT_COLORS`, `PK_DISPLAY_COLOR_ORDER` | `1`, `0` | Panel color inversion and RGB/BGR selection. `1` selects inversion or BGR, respectively. |
+| `PK_DISPLAY_TP_RST`, `PK_DISPLAY_I2C_FREQ_HZ` | `5`, `400000` | Touch controller reset GPIO and I²C clock |
 
 ## Flash size and the memory map
 
@@ -204,11 +201,11 @@ the default partitioned build.
 # Default 4 MiB image with physical presence
 nix develop -c bash scripts/build.sh
 
-# 2 MiB Seeed XIAO RP2350
-nix develop -c env BOARD=seeed-xiao bash scripts/build.sh
+# 2 MiB flash board (shrunk KVMAIN so ≥1 MiB is left for code)
+nix develop -c env FLASH_SIZE=2M KVMAIN=896K bash scripts/build.sh
 
-# Waveshare touch display
-nix develop -c env BOARD=waveshare-touch-lcd bash scripts/build.sh --features display
+# Waveshare AMOLED touch display
+nix develop -c env BOARD=waveshare-amoled-18 bash scripts/build.sh --features display
 
 # YubiKey-compatible identity for local interop
 nix develop -c env VIDPID=Yubikey5 bash scripts/build.sh
@@ -241,8 +238,8 @@ each published flavor and compares its UF2 bytes. See
 |---|---|
 | none | Default configuration |
 | `-2mb`, `-16mb` | 2 MiB with `KVMAIN=896K`, or 16 MiB with the default KV size |
-| `-romu` | `BOARD=romu` with 2 MiB flash, `KVMAIN=896K`, capacitive touch and discrete RGB |
-| `-display`, `-display-v2` | Trusted display on Waveshare V1 (CST328) or V2 (CST3530). Both use 16 MiB flash and `LED_KIND=none`. |
+| `-display` | Trusted display flavor: 16 MiB flash and `LED_KIND=none` (the CO5300 panel is the status indicator). |
+| `-waveshare-amoled-18` | `BOARD=waveshare-amoled-18` with the `display` feature — the shipped board preset. |
 | `-pico` | `VIDPID=Pico` |
 | `-pqc` | `advertise-pqc` |
 | `-fips`, `-strong-pin`, `-always-uv`, `-strict-up` | Corresponding feature, also available with an added `-pqc` suffix |
@@ -316,7 +313,7 @@ arguments also exist for `board`, `vidpid`, `usbVid`, `usbPid`,
 nix build --impure --expr \
   '(builtins.getFlake (toString ./.)).lib.${builtins.currentSystem}.mkFirmware {
      name = "fw";
-     board = "waveshare-one";
+     board = "waveshare-amoled-18";
      features = "strong-pin,strict-config";
      env = { USB_PRODUCT = "RS-Key local build"; };
    }'
@@ -325,6 +322,6 @@ nix build --impure --expr \
 Named arguments override `env`, which overrides ambient values read
 during impure evaluation. `FEATURES` is the ambient fallback for
 `features`. A pure build ignores ambient knobs. For a local impure build
-you can use `BOARD=waveshare-one FEATURES=strong-pin nix build --impure .#firmware`.
+you can use `BOARD=waveshare-amoled-18 FEATURES=strong-pin nix build --impure .#firmware`.
 Signing keys and the builder's internal TrustZone controls stay outside
 the derivation.

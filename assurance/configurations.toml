@@ -47,9 +47,7 @@
 #                 most ONE `equivalent` cell — the KEY IS THE COLUMN, and it was
 #                 the pair (column, `same_as`): closure sameness is an
 #                 equivalence relation, so a second cell had only to name a
-#                 different identical-closure column to mint a new key, and a
-#                 second `firmware-16mb` cell pointing at `waveshare-one` (which
-#                 chains to the same `firmware`) added 5 cells at EXIT=0. A
+#                 different identical-closure column to mint a new key. A
 #                 second cell is one cell split in two whatever it names, and the
 #                 halves are free to argue opposite things
 #   conditional   claimed only under a stated condition
@@ -171,9 +169,8 @@ out-of-queue = [
 #                about what a torn PREFIX of the reset leaves, and the presence
 #                gate is upstream of the first sweep
 #   LED, vidpid, display.*   reach no P0-family statement at all
-# Those legacy rulings gave `waveshare-one` all 40 and `abrobot-4m` 36 because
-# only its presence source moved. They do not transfer to today's TrustZone
-# columns; the former identical-closure caps are historical. NO derivation can
+# Those legacy rulings do not transfer to today's TrustZone columns; the former
+# identical-closure caps are historical. NO derivation can
 # check any of that — nothing static sees a smaller KV region — so it stays prose,
 # and the rule the gate CAN hold is the one above it: one `equivalent` cell per
 # COLUMN, which is what stops a second cell appended below a refusal from quietly
@@ -197,11 +194,10 @@ columns = [
   "firmware-fips-pqc", "firmware-no-touch-pqc", "firmware-no-touch-fips",
   "firmware-no-touch-fips-pqc", "firmware-strong-pin",
   "firmware-strong-pin-pqc", "firmware-always-uv", "firmware-always-uv-pqc",
-  "firmware-strict-up", "firmware-strict-up-pqc", "firmware-pico",
-  "firmware-2mb", "firmware-16mb", "firmware-romu", "firmware-strict-config",
+  "firmware-strict-up", "firmware-strict-up-pqc",
+  "firmware-strict-config",
   "keygen-bench", "core1-stats", "bench", "fido-conformance", "ea-conformance-rpid",
-  "largeblob-ext", "preview-sign", "abrobot-16m", "abrobot-4m", "romu", "seeed-xiao",
-  "tenstar-usb", "waveshare-one", "waveshare-touch-lcd",
+  "largeblob-ext", "preview-sign",
 ]
 disposition = "out-of-scope"
 basis = "crate-absent"
@@ -209,9 +205,7 @@ why = """
 `rsk-display` owns the ceremony and `rsk-ui` the screen model, and both are \
 `dep:`-gated behind `--features display`. The feature resolution the gate \
 re-runs puts neither crate in any of these builds, so there is no ceremony to \
-make a claim about. Note what this does NOT say: `waveshare-touch-lcd` is the \
-trusted-display BOARD and still lands here, because a board preset sets knobs \
-and never a cargo feature — the panel pins are compiled as inert constants."""
+make a claim about."""
 
 [[cell]]
 # The four images that remove the gate the statements are about.
@@ -304,6 +298,16 @@ build", and `release-build.yml` refuses to create a release carrying one. \
 
 # Earlier equivalences used the legacy closure. They do not transfer to the
 # newly combined images merely because their Nix package names stayed the same.
+#
+# The two `waveshare-amoled-18` columns added with the board preset carry NO
+# cells on purpose, and the earlier `equivalent` cells here were removed by the
+# gate rather than by opinion: `p0-launch` and `p0b` are tranche NAMES, not
+# property ids, so neither was a row of this matrix; an equivalence chains to a
+# `covered` cell and no column carries one for these tranches, so there was
+# nothing to inherit; and the package column enables `display`, whose closure delta
+# (`rsk-display`, `rsk-ui` and friends compile) refutes `same-cargo-features`
+# outright. Both columns are gaps with the questions below, which is the honest
+# disposition until evidence exists at these configurations.
 
 [[question]]
 column = "firmware"
@@ -316,18 +320,6 @@ The Secure IRQ worker, hardware-owned USB epochs, CMSE packet gateways, fatal \
 admission fencing and banked FP policy need evidence from this build. Crypto, \
 presence and reset image tests cover specific behavior. Resolve each property \
 against its current implementation and evidence before claiming coverage."""
-
-[[question]]
-column = "firmware-pico"
-owner = "contributor"
-settled_by = "evidence"
-text = "Which properties hold for the combined TrustZone image with the Pico USB identity? Its former legacy closure equivalence does not establish the new execution mode or its Non-secure composition."
-
-[[question]]
-column = "waveshare-one"
-owner = "contributor"
-settled_by = "evidence"
-text = "Which properties have evidence under the default TrustZone build on the reference board? The board geometry remains known, but it does not transfer legacy execution evidence to the combined image."
 
 [[question]]
 column = "firmware-no-touch"
@@ -457,55 +449,6 @@ settled_by = "evidence"
 text = "As `firmware-strict-up`, on the combination with `advertise-pqc`."
 
 [[question]]
-column = "firmware-display"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-This column is NOT `default + display`: it also sets `flashSize = 16M` and \
-`ledKind = none`, and it re-routes user presence through the panel's \
-Approve/Deny instead of the button. Each non-display row therefore has to \
-answer three questions, not one — and the flash-geometry half is the same \
-16 MB question the board axis carries. It reaches the three `SEC-DISP-*` rows \
-too, which is why they are `gap` here and not `covered`: the ceremony's \
-evidence — `formal/Display.cfg`, the `rsk-ui`/`rsk-display` host tests and the \
-`check.sh` rows that compile the feature — was every bit of it produced at the \
-DEFAULT 4 MB geometry. The BUILD half is answered now: `build firmware \
-(display)` sets `FLASH_SIZE=16M` too, so the gate compiles the image this \
-column IS rather than a combination no package ships. The EVIDENCE half is \
-not, and that is what keeps these three at `gap` — `Display.cfg`, the \
-`rsk-ui`/`rsk-display` host tests and the three co-mutants all run at the \
-default geometry, and `BugPadSubstitutesForCard` runs in `rsk-fido` with no \
-display feature at all. Closing it takes evidence produced at this \
-configuration, or a `conditional` saying what the ceremony claim is \
-conditional on."""
-
-[[question]]
-column = "firmware-2mb"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-2 MB with `KVMAIN` shrunk to 896 K. Do the store properties' models take the \
-partition size as a parameter, and were they checked at the shrunk one? The \
-scope floors in `formal/floors.txt` are about model constants, not about the \
-device's own capacity."""
-
-[[question]]
-column = "firmware-16mb"
-owner = "contributor"
-settled_by = "evidence"
-text = """
-16 MB with the default 1408 K `KVMAIN`. This is the geometry on which a whole \
-KV store survived a wipe the device reported as successful — so for every store \
-and boot row the question is not "does the code differ" (it does not) but "was \
-the evidence ever produced against this partition map"."""
-
-[[question]]
-column = "firmware-romu"
-owner = "contributor"
-settled_by = "evidence"
-text = "Does the release image preserve the Bitmerse fork's store on upgrade and receive fresh touch decisions on RP2354A hardware?"
-
-[[question]]
 column = "firmware-strict-config"
 owner = "contributor"
 settled_by = "evidence"
@@ -610,68 +553,29 @@ signs the site's digest behind the same UP and UV gates, storing nothing. Does \
 either path move a gate, a counter or a record a P0-launch model names?"""
 
 [[question]]
-column = "abrobot-16m"
-owner = "contributor"
-settled_by = "evidence"
-text = "The 16 MB geometry question of `firmware-16mb`, plus a GPIO presence source instead of BOOTSEL."
-
-[[question]]
-column = "abrobot-4m"
-owner = "maintainer"
-settled_by = "evidence"
-text = """
-The narrowest column with anything open, and it is now one group and one \
-question: does a GPIO button on 23 (active-low) deliver the \
-Confirmed/Cancelled semantics the presence model assumes of BOOTSEL — same \
-debounce, same cancellation, same per-transport arbitration? Only the four \
-rows that quantify over a presence decision are still open on it. The four \
-reset clauses used to be held here as reached-through-a-touch; that is a \
-reachability argument and it is withdrawn in the cell above, where applied \
-evenly it would have taken SEC-FIDO-003 out with them. What is left is \
-genuinely about the button: `crates/rsk-device/src/presence.rs` arbitrates \
-the scope and `firmware/src/presence.rs` holds the latch, and both compile \
-identically here — the one arm that moves is the raw sample."""
-
-[[question]]
-column = "romu"
-owner = "contributor"
-settled_by = "evidence"
-text = "Does the GPIO20 capacitive sensor deliver fresh confirmation across reboot, and does the discrete RGB LED distinguish a pending request from idle?"
-
-[[question]]
-column = "seeed-xiao"
-owner = "contributor"
-settled_by = "evidence"
-text = "2 MB with `KVMAIN` at 896 K — the `firmware-2mb` question on a board that also gates the LED behind a power pin."
-
-[[question]]
-column = "tenstar-usb"
-owner = "contributor"
-settled_by = "evidence"
-text = "The 16 MB geometry question of `firmware-16mb`; presence is BOOTSEL, as on the default image (issue #125)."
-
-[[question]]
-column = "waveshare-touch-lcd"
-owner = "maintainer"
-settled_by = "ruling"
-text = """
-The trusted-display BOARD without the `display` feature: 16 MB geometry, no \
-addressable LED, and panel pins compiled as inert constants. The geometry \
-question is `firmware-16mb`'s. The sharper half is now measured rather than \
-asked: this preset IS buildable without `--features display` — `build.rs` \
-parses the `[display]` keys with no `CARGO_FEATURE_DISPLAY` gate — and nothing \
-in `check.sh` builds `firmware` on it at all. The board loop builds `rsk-wipe`, \
-and both `BOARD=` firmware rows pin `waveshare-one`. So the column is real and \
-WHOLLY UNEXERCISED, and what is left to decide is whether the tree should build \
-it, or whether it should be a knob of `firmware-display` instead."""
-
-
-[[question]]
-column = "firmware-display-v2"
+column = "waveshare-amoled-18"
 owner = "contributor"
 settled_by = "evidence"
 text = """
-The V2 package selects the CST3530 driver with `DISPLAY_TP_CHIP=cst3530`. \
-The gate builds it and checks the stack floor. The image harness can exercise \
-its I2C transactions and report handling. Touch alignment, timing and the \
-electrical behavior still need evidence from a physical V2 board."""
+The Waveshare RP2350-Touch-AMOLED-1.8 V2 board preset: QSPI CO5300 panel \
+(368×448), CST820 I2C touch, wake button on GPIO18 (active-low). Presence \
+remains BOOTSEL — the preset sets `presence.source = "bootsel"`, GPIO18 is \
+the display wake pin, not a presence source. The knob delta against the \
+default `firmware` column is the display pins, `flash.size_mb=16` and \
+`led.kind=none`, and no `check.sh` row builds `firmware` on this board at \
+all. Does any \
+P0-family statement depend on the QSPI panel wiring or CST820 touch \
+handling?"""
+
+[[question]]
+column = "firmware-waveshare-amoled-18"
+owner = "contributor"
+settled_by = "evidence"
+text = """
+The `display` feature is enabled (QSPI CO5300 panel, CST820 touch), and the \
+derived closure pulls `rsk-display`, `rsk-ui`, `rsk-bip39`, `rsk-slip39` and \
+`rsk-device`'s display wiring — so the SEC-DISP-* rows are NOT out-of-scope \
+here the way they are on the featureless columns. No `check.sh` row builds \
+this package; the closest, `build firmware (display)`, pins the CST328 SPI \
+panel. Evidence from a physical V2 board is needed for touch alignment and \
+panel timing."""

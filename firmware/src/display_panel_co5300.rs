@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 RS-Key contributors
 
-//! Raw ST7789 transport for retained frames and small direct redraws.
+//! CO5300 QSPI transport for the Waveshare RP2350-Touch-AMOLED-1.8 V2 panel.
+//!
+//! The RP2350 has no hardware QSPI controller, so the panel is driven the way
+//! the vendor demo drives it: one TX-only PIO state machine on four data lines
+//! (GPIO 11-14) with SCLK as the side-set pin (GPIO 10), plus DMA for the pixel
+//! stream. Commands, addresses and the RAMWR arming word go through the FIFO as
+//! packed nibble words; pixels go through DMA as raw RGB565 bytes. The wire
+//! format lives in [`rsk_co5300`]; this file is the state machine, the reset
+//! timings and the damage-driven band transfer.
 
 use core::convert::Infallible;
 
@@ -24,61 +32,69 @@ use embedded_graphics::{
     primitives::Rectangle,
 };
 
-pub(crate) enum ColorInversion {
-    Normal,
-    Inverted,
-}
-
-pub(crate) enum ColorOrder {
-    Rgb,
-    Bgr,
-}
-
 const DIRECT_CHUNK_BYTES: usize = rsk_ui::PANEL_W as usize * 2;
 const SOLID_CHUNK_BYTES: usize = DIRECT_CHUNK_BYTES * 2;
-const PANEL_PIXEL_FORMAT_RGB565: u8 = 0x55;
 
-/// TX-only mode-0 PIO transport. Two instructions generate one clock period.
-pub(crate) struct PioDisplayTx {
+/// Zero hold for [`Panel::register_write`]: the transaction still flushes and
+/// CS still toggles, there is simply no wait between them. embassy-time's
+/// `Duration` has no `ZERO` constant.
+const NO_HOLD: Duration = Duration::from_ticks(0);
+
+/// TX-only 4-wire QSPI PIO transport. The vendor program shifts one nibble per
+/// SCLK period: `out pins, 4` drives the four data lines with SCLK low, `nop
+/// side 1` raises SCLK. Two instructions per nibble at divider 1, so the wire
+/// rate is clk_sys/2 — the ratio `BUILD_DISPLAY_SYS_CLOCK_HZ`'s const assert
+/// enforces.
+pub(crate) struct QspiDisplayTx {
     sm: StateMachine<'static, PIO0, 0>,
     dma: Channel<'static>,
     _program: LoadedProgram<'static, PIO0>,
 }
 
-impl PioDisplayTx {
+impl QspiDisplayTx {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn new(
         common: &mut Common<'static, PIO0>,
         mut sm: StateMachine<'static, PIO0, 0>,
-        clk: Peri<'static, impl PioPin>,
-        mosi: Peri<'static, impl PioPin>,
+        sclk: Peri<'static, impl PioPin>,
+        dio0: Peri<'static, impl PioPin>,
+        dio1: Peri<'static, impl PioPin>,
+        dio2: Peri<'static, impl PioPin>,
+        dio3: Peri<'static, impl PioPin>,
         dma: Peri<'static, DMA_CH0>,
         irq: impl Binding<<DMA_CH0 as ChannelInstance>::Interrupt, dma::InterruptHandler<DMA_CH0>>
         + 'static,
         frequency: u32,
     ) -> Self {
+        // The vendor 4-wire program, verbatim: one nibble out per SCLK period,
+        // SCLK as the side-set pin. `opt` lets the assembler fold delay slots;
+        // it does not change the waveform.
         let program = embassy_rp::pio::program::pio_asm!(
-            ".side_set 1",
+            ".side_set 1 opt",
             ".wrap_target",
-            "out pins, 1 side 0",
+            "out pins, 4 side 0",
             "nop side 1",
             ".wrap",
         );
         let program = common.load_program(&program.program);
-        let mut clk = common.make_pio_pin(clk);
-        let mosi = common.make_pio_pin(mosi);
-        clk.set_output_inversion(false);
+        let mut sclk = common.make_pio_pin(sclk);
+        let dio0 = common.make_pio_pin(dio0);
+        let dio1 = common.make_pio_pin(dio1);
+        let dio2 = common.make_pio_pin(dio2);
+        let dio3 = common.make_pio_pin(dio3);
+        sclk.set_output_inversion(false);
 
         let mut config = PioConfig::default();
-        config.use_program(&program, &[&clk]);
-        config.set_out_pins(&[&mosi]);
+        config.use_program(&program, &[&sclk]);
+        config.set_out_pins(&[&dio0, &dio1, &dio2, &dio3]);
         config.shift_out.auto_fill = true;
         config.shift_out.direction = ShiftDirection::Left;
         config.shift_out.threshold = 8;
         config.fifo_join = FifoJoin::TxOnly;
-        // One bit per two instructions at divider 1, so the wire rate is clk_sys/2.
-        // `BUILD_DISPLAY_SYS_CLOCK_HZ`'s const assert already refuses a board file
-        // that breaks the ratio; this is the backstop for a second caller.
+        // One nibble per two instructions at divider 1, so the wire rate is
+        // clk_sys/2. `BUILD_DISPLAY_SYS_CLOCK_HZ`'s const assert already refuses
+        // a board file that breaks the ratio; this is the backstop for a second
+        // caller.
         assert_eq!(
             embassy_rp::clocks::clk_sys_freq(),
             frequency * 2,
@@ -86,8 +102,8 @@ impl PioDisplayTx {
         );
         config.clock_divider = 1u8.into();
         sm.set_config(&config);
-        sm.set_pins(Level::Low, &[&clk, &mosi]);
-        sm.set_pin_dirs(Direction::Out, &[&clk, &mosi]);
+        sm.set_pins(Level::Low, &[&sclk, &dio0, &dio1, &dio2, &dio3]);
+        sm.set_pin_dirs(Direction::Out, &[&sclk, &dio0, &dio1, &dio2, &dio3]);
         sm.set_enable(true);
 
         Self {
@@ -97,12 +113,20 @@ impl PioDisplayTx {
         }
     }
 
-    fn blocking_write(&mut self, bytes: &[u8]) {
-        for byte in bytes {
-            let value = u32::from_be_bytes([*byte, 0, 0, 0]);
+    /// Push one byte as the four packed nibble words the state machine
+    /// consumes (most-significant bit pair first), waiting for FIFO room. The
+    /// vendor `QSPI_DATA_Write` / `QSPI_CMD_Write` packing, via [`rsk_co5300`].
+    fn blocking_write_byte(&mut self, byte: u8) {
+        for value in rsk_co5300::pack_nibbles(byte) {
             while !self.sm.tx().try_push(value) {}
-            // Clear an earlier empty-FIFO latch so flush observes this byte.
+            // Clear an earlier empty-FIFO latch so a later flush observes it.
             self.sm.tx().stalled();
+        }
+    }
+
+    fn blocking_write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.blocking_write_byte(byte);
         }
         self.flush();
     }
@@ -121,11 +145,12 @@ impl PioDisplayTx {
 }
 
 /// The write-only panel after initialization. Complete frames use retained
-/// commands and two DMA bands; small animations use the raw direct path.
+/// commands and two DMA bands; small animations use the raw direct path. The
+/// scene is the 240×320 UI surface; [`rsk_co5300::window_params`] maps it onto
+/// the panel's wider GRAM (X shifted by 16).
 pub(crate) struct Panel {
-    spi: PioDisplayTx,
+    qspi: QspiDisplayTx,
     cs: Output<'static>,
-    dc: Output<'static>,
     // Keep the panel out of reset. Dropping an embassy GPIO output disconnects it.
     _rst: Output<'static>,
     damage_key: rsk_ui::scene::DamageKey,
@@ -140,101 +165,88 @@ impl OriginDimensions for Panel {
 }
 
 impl Panel {
-    // Panel construction needs all fixed hardware parts and display options.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn new(
-        spi: PioDisplayTx,
+        qspi: QspiDisplayTx,
         cs: Output<'static>,
-        dc: Output<'static>,
         rst: Output<'static>,
         damage_key: rsk_ui::scene::DamageKey,
-        invert: ColorInversion,
-        color_order: ColorOrder,
     ) -> Self {
         let mut panel = Self {
-            spi,
+            qspi,
             cs,
-            dc,
             _rst: rst,
             damage_key,
             tile_tags: [0; rsk_ui::scene::DAMAGE_TILES],
             tags_valid: false,
         };
-        panel.reset_and_init(invert, color_order);
+        panel.reset_and_init();
         panel
     }
 
-    fn command(&mut self, command: u8, params: &[u8]) {
+    /// One QSPI register transaction: command `0x02`, the 3-byte address field,
+    /// then the parameter bytes, all nibble-packed. `hold` keeps CS asserted
+    /// afterwards for the panel's timing (Sleep Out, display-on).
+    fn register_write(&mut self, reg: u8, params: &[u8], hold: Duration) {
         self.cs.set_low();
-        self.dc.set_low();
-        self.spi.blocking_write(&[command]);
-        if !params.is_empty() {
-            self.dc.set_high();
-            self.spi.blocking_write(params);
+        self.qspi.blocking_write_byte(rsk_co5300::CMD_REG_WRITE);
+        for &b in &rsk_co5300::reg_addr_triple(reg) {
+            self.qspi.blocking_write_byte(b);
         }
+        self.qspi.blocking_write(params);
+        self.qspi.flush();
+        block_for(hold);
         self.cs.set_high();
     }
 
-    fn reset_and_init(&mut self, invert: ColorInversion, color_order: ColorOrder) {
-        self._rst.set_low();
-        block_for(Duration::from_micros(10));
+    /// Hardware reset and the vendor init sequence, verbatim from
+    /// `AMOLED_1IN8_InitReg`. No `0x21` (inversion on) — the panel ships
+    /// non-inverted, matching the demo.
+    fn reset_and_init(&mut self) {
         self._rst.set_high();
-        block_for(Duration::from_millis(150));
-        self.command(0x11, &[]);
-        block_for(Duration::from_millis(10));
-        self.command(
-            0x36,
-            &[if matches!(color_order, ColorOrder::Bgr) {
-                0x08
-            } else {
-                0
-            }],
-        );
-        self.command(
-            if matches!(invert, ColorInversion::Inverted) {
-                0x21
-            } else {
-                0x20
-            },
-            &[],
-        );
-        self.command(0x3A, &[PANEL_PIXEL_FORMAT_RGB565]);
-        block_for(Duration::from_millis(10));
-        self.command(0x13, &[]);
-        block_for(Duration::from_millis(10));
-        self.command(0x29, &[]);
-        block_for(Duration::from_millis(120));
+        block_for(Duration::from_millis(50));
+        self._rst.set_low();
+        block_for(Duration::from_millis(50));
+        self._rst.set_high();
+        block_for(Duration::from_millis(300));
+
+        self.register_write(0x11, &[], Duration::from_millis(120)); // Sleep Out
+        self.register_write(0xC4, &[0x80], NO_HOLD);
+        self.register_write(0x44, &[0x01, 0xD7], NO_HOLD);
+        self.register_write(0x35, &[0x00], NO_HOLD);
+        self.register_write(0x53, &[0x20], Duration::from_millis(10));
+        self.register_write(0x29, &[], Duration::from_millis(10)); // Display On
+        self.register_write(0x51, &[0xA0], NO_HOLD); // brightness
+        self.register_write(0x20, &[], NO_HOLD); // inversion off
+        self.register_write(0x36, &[0x00], NO_HOLD); // MADCTL: RGB, portrait
+        self.register_write(0x3A, &[0x05], NO_HOLD); // RGB565
     }
 
+    /// CASET / RASET / RAMWR, each its own transaction (the demo toggles CS per
+    /// register). X edges shift by [`rsk_co5300::WINDOW_OFFSET_X`].
     fn begin_window(&mut self, rect: rsk_ui::Rect) {
-        let right = rect.x + rect.w - 1;
-        let bottom = rect.y + rect.h - 1;
-        self.cs.set_low();
-        self.dc.set_low();
-        self.spi.blocking_write(&[0x2A]);
-        self.dc.set_high();
-        self.spi.blocking_write(&[
-            (rect.x >> 8) as u8,
-            rect.x as u8,
-            (right >> 8) as u8,
-            right as u8,
-        ]);
-        self.dc.set_low();
-        self.spi.blocking_write(&[0x2B]);
-        self.dc.set_high();
-        self.spi.blocking_write(&[
-            (rect.y >> 8) as u8,
-            rect.y as u8,
-            (bottom >> 8) as u8,
-            bottom as u8,
-        ]);
-        self.dc.set_low();
-        self.spi.blocking_write(&[0x2C]);
-        self.dc.set_high();
+        let (caset, raset) = rsk_co5300::window_params(rect.x, rect.y, rect.w, rect.h);
+        self.register_write(rsk_co5300::REG_CASET, &caset, NO_HOLD);
+        self.register_write(rsk_co5300::REG_RASET, &raset, NO_HOLD);
+        self.register_write(rsk_co5300::REG_RAMWR, &[], NO_HOLD);
     }
 
-    fn end_window(&mut self) {
-        self.spi.flush();
+    /// Arm the pixel stream and hold CS low: command `0x32` then the RAMWR
+    /// address words, the demo's `QSPI_Pixel_Write(0x2c)`. The header is pushed
+    /// but not flushed — the DMA bands that follow drain the FIFO in order.
+    fn open_pixel_stream(&mut self) {
+        self.cs.set_low();
+        for &b in &[
+            rsk_co5300::CMD_QUAD_WRITE,
+            0x00,
+            rsk_co5300::REG_RAMWR,
+            0x00,
+        ] {
+            self.qspi.blocking_write_byte(b);
+        }
+    }
+
+    fn close_pixel_stream(&mut self) {
+        self.qspi.flush();
         self.cs.set_high();
     }
 
@@ -245,6 +257,7 @@ impl Panel {
         let mut height_a = max_band_height.min(rect.h);
         scene.raster_band(rect, rect.y, height_a, &mut band_a);
         self.begin_window(rect);
+        self.open_pixel_stream();
         let mut y = rect.y + height_a;
 
         loop {
@@ -252,7 +265,7 @@ impl Panel {
             let has_b = y < rect.y + rect.h;
             let height_b;
             {
-                let future = self.spi.write(&band_a[..len_a]);
+                let future = self.qspi.write(&band_a[..len_a]);
                 let mut transfer = core::pin::pin!(future);
                 let first = poll_once(transfer.as_mut());
                 height_b = if has_b {
@@ -276,7 +289,7 @@ impl Panel {
             let has_a = y < rect.y + rect.h;
             let next_height_a;
             {
-                let future = self.spi.write(&band_b[..len_b]);
+                let future = self.qspi.write(&band_b[..len_b]);
                 let mut transfer = core::pin::pin!(future);
                 let first = poll_once(transfer.as_mut());
                 next_height_a = if has_a {
@@ -298,7 +311,7 @@ impl Panel {
             y += height_a;
         }
 
-        self.end_window();
+        self.close_pixel_stream();
     }
 }
 
@@ -354,8 +367,9 @@ impl DrawTarget for Panel {
             if used != 0 && (point.y != previous.y || point.x != previous.x + 1) {
                 let rect = rsk_ui::Rect::new(start.x as u16, start.y as u16, used as u16 / 2, 1);
                 self.begin_window(rect);
-                block_on(self.spi.write(&row[..used]));
-                self.end_window();
+                self.open_pixel_stream();
+                block_on(self.qspi.write(&row[..used]));
+                self.close_pixel_stream();
                 used = 0;
             }
             if used == 0 {
@@ -370,8 +384,9 @@ impl DrawTarget for Panel {
         if used != 0 {
             let rect = rsk_ui::Rect::new(start.x as u16, start.y as u16, used as u16 / 2, 1);
             self.begin_window(rect);
-            block_on(self.spi.write(&row[..used]));
-            self.end_window();
+            self.open_pixel_stream();
+            block_on(self.qspi.write(&row[..used]));
+            self.close_pixel_stream();
         }
         Ok(())
     }
@@ -434,16 +449,17 @@ impl DrawTarget for Panel {
             return Ok(());
         }
         self.begin_window(rect);
+        self.open_pixel_stream();
         if first_done {
-            block_on(self.spi.write(&chunk_a[..len_a]));
-            self.end_window();
+            block_on(self.qspi.write(&chunk_a[..len_a]));
+            self.close_pixel_stream();
             return Ok(());
         }
         let mut chunk_b = [0; DIRECT_CHUNK_BYTES];
         loop {
             let (len_b, done_b);
             {
-                let future = self.spi.write(&chunk_a[..len_a]);
+                let future = self.qspi.write(&chunk_a[..len_a]);
                 let mut transfer = core::pin::pin!(future);
                 let first = poll_once(transfer.as_mut());
                 (len_b, done_b) = fill(&mut chunk_b);
@@ -456,13 +472,13 @@ impl DrawTarget for Panel {
                 break;
             }
             if done_b {
-                block_on(self.spi.write(&chunk_b[..len_b]));
+                block_on(self.qspi.write(&chunk_b[..len_b]));
                 break;
             }
 
             let (next_len_a, done_a);
             {
-                let future = self.spi.write(&chunk_b[..len_b]);
+                let future = self.qspi.write(&chunk_b[..len_b]);
                 let mut transfer = core::pin::pin!(future);
                 let first = poll_once(transfer.as_mut());
                 (next_len_a, done_a) = fill(&mut chunk_a);
@@ -475,12 +491,12 @@ impl DrawTarget for Panel {
                 break;
             }
             if done_a {
-                block_on(self.spi.write(&chunk_a[..next_len_a]));
+                block_on(self.qspi.write(&chunk_a[..next_len_a]));
                 break;
             }
             len_a = next_len_a;
         }
-        self.end_window();
+        self.close_pixel_stream();
         Ok(())
     }
 
@@ -509,13 +525,14 @@ impl DrawTarget for Panel {
             pixel.copy_from_slice(&bytes);
         }
         self.begin_window(rect);
+        self.open_pixel_stream();
         let mut remaining = usize::from(rect.w) * usize::from(rect.h) * 2;
         while remaining != 0 {
             let len = remaining.min(chunk.len());
-            block_on(self.spi.write(&chunk[..len]));
+            block_on(self.qspi.write(&chunk[..len]));
             remaining -= len;
         }
-        self.end_window();
+        self.close_pixel_stream();
         Ok(())
     }
 }

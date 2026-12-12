@@ -139,12 +139,6 @@ board_knobs = "BOARD unset and LED_KIND unset — the default 4 MB layout, and n
 host_triple = "aarch64-apple-darwin"
 firmware_triple = "thumbv8m.main-none-eabihf"
 machine = "18 cores, macOS 27.0 aarch64 — the figure TLC's own banner records, so the artifact and this line cannot disagree"
-# THREE equivalent columns, not two, and the third is the difference from both
-# existing bundles: `docs/assurance-matrix.md:77` derives `cov` on column 01 and
-# `equ` on 15, 27 and 30. All three are knob-only columns whose cargo-feature
-# closure is the default build's, and a model check plus a host-test slice reads
-# no board preset.
-equivalent_columns = ["firmware-pico", "abrobot-4m", "waveshare-one"]
 
 # ---- 3. Method and scope/bounds ----------------------------------------------
 
@@ -352,14 +346,14 @@ r_fix_arm_never_run = "THE RUN HAS HAPPENED, so this row's name is now its histo
 m_store_support = "formal/RSKeyStore.tla:47 declares `Supports RSKeySecurityState!NoUnmanageableCredential — SEC-FIDO-005`, and assurance_gate validates that edge. It is a DECLARED support and not a run: no configuration of the store model checks this invariant, and what the store model asserts is its own SEC-STORE invariants — the record-level facts (a torn write lands the old value or the new one; a deleted file's metadata does not linger) that the EF_RP and EF_CRED records of this property rest on"
 k_no_bounded_proof = "the obligation with NO machine-checked source evidence is the implication over an arbitrary interleaving of flash outcomes, and it has none because no `#[kani::proof]` in this tree names the invariant or draws an EF_CRED/EF_RP pair — `crates/rsk-fido/src/credmgmt_kani.rs`'s four harnesses are three of SEC-FIDO-001's Begin decisions and one of SEC-FIDO-003's, and `crates/rsk-fs/src/powercut_kani.rs`'s four are the store's own tears one layer below the records. So `kani = 0` is correct and not unfilled, in the same sense SEC-FIDO-007's is and for a different reason: there the neighbouring harnesses are deliberately wider than the invariant, here there is no neighbour. What would close it is named in property.subjects_absent_reading, and writing it is stage 4's call — a harness would move the derived column and the status word with it, which a bundle may not do"
 t_trace = "no TraceSecurity configuration checks this invariant and none of the recorded session's fields projects `store.cred` or `store.rpent`, so the trace axis is `0 of 0` rather than a zero over a denominator. That is an absence with a consequence worth stating: every verdict in this bundle is a claim about the MODEL and the two host tests, and nothing here compares either against a recorded device session"
-m_matrix_cells = "docs/assurance-matrix.md:77 claims this property on four cells of thirty-one — one covered (`firmware`) and three equivalent (`firmware-pico`, `abrobot-4m`, `waveshare-one`) — and this bundle settles none of the remaining twenty-seven: a model check and a host-test slice read no board preset, no flash geometry and no cargo feature"
+m_matrix_cells = "docs/assurance-matrix.md claims this property on the covered (`firmware`) cell and the board-preset columns; the historical equivalent cells (`abrobot-4m`, `waveshare-one`) are deleted board presets. This bundle settles none of the remaining cells: a model check and a host-test slice read no board preset, no flash geometry and no cargo feature"
 
 # The gates, each with the number it derives today. Derived live for this bundle
 # rather than copied from a sibling.
 gate_ghost = "ghost-gate: 21 action(s) record NoAuthorizationBypass over 24 route(s), consulting 11 guard(s) — unchanged by this bundle and transcribed because the roster rule demands every gate line whether or not this property moved it; the ghost register is about a different invariant entirely, and this property records no `viol` anywhere"
 gate_ledger = "token-refinement-gate: GREEN keys=2 api=16 volatile=12/11 persistent=15/5 outcomes=7/6 walk=4 softlock=14 window=2 testonly=3 — the ledger owns the token axes, and not one of this property's owner sites is in any of them"
 gate_assumption = "assumption-gate: 5 standing assumption(s) AlwaysUvShipped TRUE=5 FALSE=91 ForceChangeModelled TRUE=3 FALSE=93 PowerOnClearsScratch2 TRUE=11 FALSE=4 RekeyOrderModelled TRUE=2 FALSE=13 WidePerms TRUE=3 FALSE=93. Three of the five have BOTH arms checking this invariant — AlwaysUvShipped through AlwaysUv.cfg, WidePerms through PermWide.cfg and ForceChangeModelled through ForceChange.cfg — which is more than either existing bundle can say, and is also exactly what result.b_asserted_arms says is worth little here. Transcribed at the moment of writing and VOLATILE, and that prediction has now been paid twice over: this line moved twice while the bundle was being written, because formal/ was under concurrent edit and every generated configuration is a denominator in it, and it moved again afterwards when `RekeyOrderModelled` entered the registry and two `Historical_Boot*` configurations entered the roster"
-gate_matrix = "matrix-gate: ok — 41 P0-family properties × 35 build configurations = 1435 cells (0 covered, 0 equivalent, 0 conditional, 115 out-of-scope, 1320 gap) — UNCHANGED by this bundle, and the per-property half of that row is in result.m_matrix_cells rather than here, because a number this line does not derive does not belong on it"
+gate_matrix = "matrix-gate: ok — 41 P0-family properties × 28 build configurations = 1148 cells (0 covered, 0 equivalent, 0 conditional, 91 out-of-scope, 1057 gap) — UNCHANGED by this bundle, and the per-property half of that row is in result.m_matrix_cells rather than here, because a number this line does not derive does not belong on it"
 gate_registry = "assurance-gate: SEC-FIDO-005 NoUnmanageableCredential MODELLED-ONLY cfgs=40 mut=3 co=3 kani=0 fuzz=0 rust=3 test=0 — and this bundle moves none of them. `cfgs=40` is still the finding rather than the evidence, for one reason now instead of two: twenty-nine of the forty are mutants of some other property that merely CHECK this one. The other reason is gone — one of the forty WAS a byte-identical copy of another and is not any more, so the forty are forty distinct configurations and the number did not have to move for the meaning to. `rust=3` counts files and not tags, so tagging bump_rp would move nothing and tagging reset.rs would move it by one"
 
 # ---- 6. Raw artifact or log --------------------------------------------------
@@ -430,7 +424,7 @@ sha256 = "0a1bc93a320447121b5ab19c9dab6ee8a03a688df2e684b6d9a89097e3e3ee3d"
 # (PLAT-BUILD-001) already claims its id and needs nothing — and four need a new
 # entry. None of it is written here: this bundle may not edit that registry, so
 # every addition and every `covers` extension is PROPOSED, and
-# `scripts/platform_gate.py:1894-1922` derives every id below and fails in BOTH
+# `scripts/platform_gate.py:1898-1926` derives every id below and fails in BOTH
 # directions until an entry claims it.
 #
 # INTEGRATOR: merging the proposals flips four `registered` fields in this file

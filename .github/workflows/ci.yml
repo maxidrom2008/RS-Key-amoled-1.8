@@ -45,7 +45,7 @@
 #   mutants-diff — advisory: cargo-mutants over the PR diff or incoming develop push.
 #   miri-smoke — one APDU integration target under Miri on develop pushes.
 
-name: ci
+name: CI build, test and gate
 
 on:
   push:
@@ -96,7 +96,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -126,7 +126,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -232,15 +232,6 @@ jobs:
             args: "--features no-touch,fips-profile"
           - name: no-touch-fips-pqc
             args: "--features no-touch,fips-profile,advertise-pqc"
-          # The trusted-display flavor: the panel takes the addressable-LED pin
-          # (LED_KIND=none, compile-time-guarded) and the UI assets want the
-          # larger flash (docs/guides/display.md). Build both touch controllers.
-          - name: display
-            args: "--features display"
-            env: "LED_KIND=none FLASH_SIZE=16M"
-          - name: display-v2
-            args: "--features display"
-            env: "LED_KIND=none FLASH_SIZE=16M DISPLAY_TP_CHIP=cst3530"
           # Flash-geometry siblings of the default image (default features, RS-Key
           # identity). 2mb shrinks KVMAIN so the image still fits ≥1 MiB of code;
           # smoke-building it here catches a link/fit regression in PR CI rather
@@ -251,30 +242,14 @@ jobs:
           - name: 16mb
             args: ""
             env: "FLASH_SIZE=16M"
-          # One row per shipped board file. Nothing else in the tree builds a
-          # `BOARD=`, so without these a wrong pin or flash size in a TOML — the
-          # values a user gets by following the CHANGELOG — reaches them uncaught.
-          - name: board-waveshare-one
-            args: ""
-            env: "BOARD=waveshare-one"
-          - name: board-tenstar-usb
-            args: ""
-            env: "BOARD=tenstar-usb"
-          - name: board-seeed-xiao
-            args: ""
-            env: "BOARD=seeed-xiao"
-          - name: board-romu
-            args: ""
-            env: "BOARD=romu"
-          - name: board-waveshare-touch-lcd
+          # The one shipped board file, with the trusted-display flavor: the
+          # QSPI CO5300 panel and the CST820 touch branch exist in no other row.
+          # Nothing else in the tree builds a `BOARD=`, so without this row a
+          # wrong pin or flash size in the TOML — the values a user gets by
+          # following the CHANGELOG — reaches them uncaught.
+          - name: board-waveshare-amoled-18
             args: "--features display"
-            env: "BOARD=waveshare-touch-lcd"
-          - name: board-abrobot-4m
-            args: ""
-            env: "BOARD=abrobot-4m"
-          - name: board-abrobot-16m
-            args: ""
-            env: "BOARD=abrobot-16m"
+            env: "BOARD=waveshare-amoled-18"
           # The strict admin-write posture (historical default). The permissive
           # default is what every other row builds; smoke-build this so the
           # strict-gated code keeps compiling.
@@ -287,7 +262,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -309,10 +284,6 @@ jobs:
 
       - name: build (${{ matrix.name }})
         run: nix develop -c env ${{ matrix.env }} bash scripts/build.sh ${{ matrix.args }}
-
-      - name: build the Romu release package
-        if: matrix.name == 'board-romu'
-        run: nix build .#firmware-romu --no-link
 
       - name: package firmware-${{ matrix.name }}.uf2
         run: |
@@ -342,7 +313,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -397,7 +368,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -427,7 +398,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
@@ -450,7 +421,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:

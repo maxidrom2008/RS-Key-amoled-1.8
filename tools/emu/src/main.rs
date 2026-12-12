@@ -74,7 +74,6 @@ usage: rsk-emu [options]
   --auto-touch-ms <n> mark presence pending, then approve it after n milliseconds
   --display           open the trusted display in a window; presence is an
                       on-screen hold, exactly as on a screen board
-  --headless          capture --image --display without opening an SDL window
   --taps <file>       drive that panel from a script instead of the mouse: one
                       contact per line, `x,y[,hold_ms[,gap_ms]]`, # comments
   --taps-port <n>     drive it from a socket instead, same grammar one line at a
@@ -131,7 +130,6 @@ fn main() {
     let mut image: Option<PathBuf> = None;
     let mut rom: Option<PathBuf> = None;
     let mut inspect_port = None;
-    let mut headless = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -151,7 +149,6 @@ fn main() {
             "--touch" => touch = true,
             "--auto-touch-ms" => auto_touch = Some(parse_millis(&value("--auto-touch-ms"))),
             "--display" => cfg.display = true,
-            "--headless" => headless = true,
             "--taps" => tap_script = Some(read_taps(&value("--taps"))),
             "--taps-port" => tap_port = Some(parse_port(&value("--taps-port"))),
             // Renders and exits: no store, no sockets, nothing to serve.
@@ -180,9 +177,6 @@ fn main() {
 
     if fido_port == 0 && ccid_port == 0 {
         die("both transports are disabled — nothing to serve");
-    }
-    if headless && (!cfg.display || image.is_none()) {
-        die("--headless requires --image and --display");
     }
     if auto_touch.is_some() && (touch || cfg.display) {
         die("--auto-touch-ms is mutually exclusive with --touch and --display");
@@ -224,7 +218,6 @@ fn main() {
             trace: cfg.trace,
             inspect_port,
             display: cfg.display,
-            headless,
             taps: tap_script.unwrap_or_default(),
             taps_port: tap_port,
         };

@@ -2,10 +2,10 @@
 // Copyright (C) 2026 RS-Key contributors
 
 //! The hardware-agnostic UI model for the trusted-display build (`--features
-//! display`): what to show on the ST7789 panel and how to interpret a CST328
-//! touch. It owns no hardware — the firmware's `display.rs` (the ST7789/CST328
-//! task) drives the panel and asks this crate *what* to draw and *which* button a
-//! tap landed on. Keeping the model here (pure, no `embassy`/HAL) makes the
+//! display`): what to show on the CO5300 AMOLED panel and how to interpret a
+//! CST820 touch. It owns no hardware — the firmware's `display.rs` (the
+//! CO5300/CST820 task) drives the panel and asks this crate *what* to draw and
+//! *which* button a tap landed on. Keeping the model here (pure, no `embassy`/HAL) makes the
 //! security-critical parts — above all the untrusted-string [`Label::clamp`] that
 //! sanitizes relying-party text before it reaches the framebuffer — unit-testable
 //! on the host and provable under Kani, exactly like `rsk-led`'s codec.
@@ -44,13 +44,14 @@ pub use render::{
 };
 pub use settings_store::{CONF_LEN as DISPLAY_CONF_LEN, DisplayConfig};
 
-/// Panel geometry (Waveshare RP2350-Touch-LCD-2.8, ST7789T3, portrait).
+/// UI scene width in pixels — the canvas the renderer draws; the CO5300 panel
+/// maps it onto the 368×448 glass (see `rsk-co5300`).
 pub const PANEL_W: u16 = 240;
-/// Panel height in pixels.
+/// UI scene height in pixels.
 pub const PANEL_H: u16 = 320;
 
-/// A touch coordinate in panel pixels: the CST328 is configured at the panel
-/// resolution and reports the ST7789's own axes, so nothing rotates or flips it.
+/// A touch coordinate in panel pixels: the CST820 reports the panel's own axes,
+/// so nothing rotates or flips it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Point {
     pub x: u16,

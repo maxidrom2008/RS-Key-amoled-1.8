@@ -87,7 +87,7 @@ of those a site *can* be from what it writes.
 
 Three of them are configuration-conditional, and the `column` field names the
 `docs/assurance-matrix.md` column that makes them so. The panel's set-PIN and
-PIN-check doors onto `EF_PIN` exist only where `firmware-display` pulls in
+PIN-check doors onto `EF_PIN` exist only where `firmware-waveshare-amoled-18` pulls in
 `rsk-display`; the `authenticatorLargeBlobs` write gate — the one authorization
 decision on a permission bit A has no word for — is dead in the `largeblob-ext`
 column, because CTAP 2.3 §12.4 forbids serving both large-blob designs and the

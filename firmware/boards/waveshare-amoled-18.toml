@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 RS-Key contributors
+#
+# Waveshare RP2350-Touch-AMOLED-1.8 V2 — CO5300 AMOLED 368×448 over QSPI (PIO),
+# CST820 touch over I2C1. No PWM backlight (AMOLED). DSI_PWR_EN on GPIO17.
+
+[usb]
+vidpid = "RSKey"
+
+[led]
+kind = "none"
+
+[presence]
+source = "bootsel"
+
+[flash]
+size_mb = 16
+kvmain_kb = 1408
+
+[display]
+# QSPI transport: PIO TX on 4 data lines + clock. No SPI CS/DC (QSPI uses
+# command/address/data phases instead). All GPIOs ≤ 29 — pass MAX_GPIO check.
+qspi_sclk = 10
+qspi_dio0 = 11
+qspi_dio1 = 12
+qspi_dio2 = 13
+qspi_dio3 = 14
+# Panel control: CS (active-low), RST, TE-off.
+cs = 9
+rst = 15
+# DSI panel power enable (unit-level HIGH to turn on AMOLED rail).
+dsi_pwr_en = 17
+# Touch controller and reset pin. CST820 uses I2C @ 400 kHz on GPIO6/7,
+# no ack mechanism — poll reg 0x01 (or use INT on GPIO4).
+tp_chip = "cst820"
+tp_rst = 5
+# AMOLED: CO5300 demo runs without display inversion (no 0x21 command).
+invert_colors = false
+# Wake button: GPIO18 (PWR KEY / SYS_OUT), active-low.
+wake_pin = 18
+wake_active_high = false

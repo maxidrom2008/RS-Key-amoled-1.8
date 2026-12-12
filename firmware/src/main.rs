@@ -52,15 +52,15 @@ mod usb_fence;
 mod vendor;
 mod worker;
 
-// The `display` build turns the ST7789 panel into the status indicator, and its
+// The `display` build turns the CO5300 panel into the status indicator, and its
 // backlight sits on GPIO16 — the default addressable-LED pin. So the panel and the
 // LED can't coexist: the flavor must be built `LED_KIND=none` (which also frees
 // GPIO16). Fail loudly at compile time rather than silently double-claim the pin.
 #[cfg(all(feature = "display", not(led_kind = "none")))]
 compile_error!(
-    "the `display` build requires LED_KIND=none (the ST7789 panel replaces the LED \
+    "the `display` build requires LED_KIND=none (the CO5300 panel replaces the LED \
      and its backlight uses GPIO16); build with `LED_KIND=none ... --features \
-     display` — the `firmware-display` nix flavor sets this for you"
+     display` — the `firmware-waveshare-amoled-18` nix flavor sets this for you"
 );
 
 use flash_storage::FLASH_SIZE;
@@ -225,7 +225,7 @@ const _: () = assert!(
 );
 
 // Display-sleep wake button (the `display` build only): build.rs bakes the GPIO
-// (default 25 = the BAT_PWR / KEY_BAT button on the Waveshare RP2350-Touch-LCD-2.8),
+// (default 25 = the BAT_PWR / KEY_BAT button on the Waveshare RP2350-Touch-AMOLED-1.8),
 // whether it is enabled (`WAKE_PIN=none` disables it for touch-only wake) and its
 // polarity. `main` claims the pin and hands an `Input` to `display::Ui::build`.
 #[cfg(feature = "display")]
@@ -235,14 +235,7 @@ const BUILD_WAKE_PIN: u8 = env_u16(env!("PK_WAKE_PIN")) as u8;
 #[cfg(feature = "display")]
 const BUILD_WAKE_ACTIVE_HIGH: bool = env_u16(env!("PK_WAKE_ACTIVE_HIGH")) != 0;
 
-// The wake button must not collide with the LCD/touch GPIOs (10..=18) the display build
-// already drives — catch a bad `WAKE_PIN` at compile time rather than double-claim a pad.
-#[cfg(feature = "display")]
-const _: () = assert!(
-    !BUILD_WAKE_ENABLED || BUILD_WAKE_PIN < 10 || BUILD_WAKE_PIN > 18,
-    "WAKE_PIN collides with an LCD/touch GPIO (10..=18) owned by the display build"
-);
-// Display GPIOs — defaults for the Waveshare RP2350-Touch-LCD-2.8.
+// Display GPIOs — defaults for the Waveshare RP2350-Touch-AMOLED-1.8.
 // Override via BOARD=<name> or individual PK_DISPLAY_* env vars.
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_SPI_FREQ_HZ: u32 = env_u32(env!("PK_DISPLAY_SPI_FREQ_HZ"));
@@ -263,8 +256,6 @@ const _: () = assert!(
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_CS: u8 = env_u16(env!("PK_DISPLAY_CS")) as u8;
 #[cfg(feature = "display")]
-const BUILD_DISPLAY_DC: u8 = env_u16(env!("PK_DISPLAY_DC")) as u8;
-#[cfg(feature = "display")]
 const BUILD_DISPLAY_RST: u8 = env_u16(env!("PK_DISPLAY_RST")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_BL_PIN: u8 = env_u16(env!("PK_DISPLAY_BL_PIN")) as u8;
@@ -276,25 +267,21 @@ const BUILD_DISPLAY_BL_PWM_CHANNEL: u8 = env_u16(env!("PK_DISPLAY_BL_PWM_CHANNEL
 const BUILD_DISPLAY_TP_RST: u8 = env_u16(env!("PK_DISPLAY_TP_RST")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_I2C_FREQ_HZ: u32 = env_u32(env!("PK_DISPLAY_I2C_FREQ_HZ"));
-#[cfg(feature = "display")]
-pub(crate) const BUILD_DISPLAY_INVERT_COLORS: bool = env_u16(env!("PK_DISPLAY_INVERT_COLORS")) != 0;
-#[cfg(feature = "display")]
-pub(crate) const BUILD_DISPLAY_COLOR_ORDER: u8 = env_u16(env!("PK_DISPLAY_COLOR_ORDER")) as u8;
 
 // Display control GPIOs are board-configurable and claimed via AnyPin::steal
-// (CS/DC/RST/TP_RST) or Pwm::new_output_* (BL); PIO owns 10/11 and I2C1 owns 6/7.
+// (CS/RST/TP_RST) or Pwm::new_output_* (BL); PIO owns 10-14 and I2C1 owns 6/7.
 // Reject a pad owned by two drivers at compile time (no runtime guard).
 #[cfg(feature = "display")]
 const _: () = {
     const DISPLAY_CTLS: &[u8] = &[
         BUILD_DISPLAY_CS,
-        BUILD_DISPLAY_DC,
         BUILD_DISPLAY_RST,
         BUILD_DISPLAY_TP_RST,
         BUILD_DISPLAY_BL_PIN,
     ];
-    // Pins the panel's hard-wired PIO serial link (10/11) and I2C1 (6/7) own.
-    const HW_PINS: &[u8] = &[10, 11, 6, 7];
+    // Pins the panel's hard-wired QSPI link (10 SCLK + 11-14 DIO0-3) and I2C1
+    // (6/7) own.
+    const HW_PINS: &[u8] = &[10, 11, 12, 13, 14, 6, 7];
 
     const fn contains(hay: &[u8], needle: u8) -> bool {
         let mut i = 0;
@@ -408,8 +395,8 @@ const _: () = assert!(
     "USR_LED_PIN must not equal LED_POWER_PIN"
 );
 // A display build has no onboard nuisance LED to silence — the panel replaces the
-// LED and already drives the LCD/touch GPIOs (10..=18) plus the GP25 wake button —
-// so USR_LED_PIN there is only a chance to double-claim a panel pad; refuse it.
+// LED and already drives the QSPI/touch GPIOs plus the GP25 wake button — so
+// USR_LED_PIN there is only a chance to double-claim a panel pad; refuse it.
 #[cfg(feature = "display")]
 const _: () = assert!(
     !BUILD_USR_LED_ENABLED,
@@ -919,7 +906,7 @@ async fn main(spawner: Spawner) {
     let phy = _phy;
     let rng_ref = RNG_CELL.init(RefCell::new(rng));
 
-    let device_release: u16 = 0x0BF6;
+    let device_release: u16 = 0x0BFE;
 
     {
         let (manufacturer, product) = if usb_vid == YUBICO_VID {
@@ -1174,11 +1161,14 @@ async fn main(spawner: Spawner) {
         let Pio {
             mut common, sm0, ..
         } = Pio::new(p.PIO0, Irqs);
-        let spi = display::PioDisplayTx::new(
+        let qspi = display::QspiDisplayTx::new(
             &mut common,
             sm0,
             p.PIN_10,
             p.PIN_11,
+            p.PIN_12,
+            p.PIN_13,
+            p.PIN_14,
             p.DMA_CH0,
             Irqs,
             BUILD_DISPLAY_SPI_FREQ_HZ,
@@ -1193,11 +1183,6 @@ async fn main(spawner: Spawner) {
             unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_CS) },
             Level::High,
         );
-        let dc = Output::new(
-            // SAFETY: a board-config panel pin that `main` hands to no other driver.
-            unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_DC) },
-            Level::Low,
-        );
         let rst = Output::new(
             // SAFETY: a board-config panel pin that `main` hands to no other driver.
             unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_RST) },
@@ -1207,7 +1192,7 @@ async fn main(spawner: Spawner) {
         // Active-low with an internal pull-up by default (`WAKE_ACTIVE_HIGH` flips it);
         // `WAKE_PIN=none` leaves it unwired so only a touch wakes. Stealing the pin is
         // sound: it is never handed to another driver — the const asserts above keep it
-        // off the LCD range, the hard-wired PIO/I2C1 pins and the panel control lines.
+        // off the hard-wired QSPI/I2C1 pins and the panel control lines.
         let wake_btn = if BUILD_WAKE_ENABLED {
             use embassy_rp::gpio::{Input, Pull};
             let pull = if BUILD_WAKE_ACTIVE_HIGH {
@@ -1253,13 +1238,7 @@ async fn main(spawner: Spawner) {
             Level::High,
         );
 
-        let panel = display::PanelHw {
-            spi,
-            cs,
-            dc,
-            rst,
-            bl,
-        };
+        let panel = display::PanelHw { qspi, cs, rst, bl };
         let touch = display::TouchHw { i2c, rst: tp_rst };
         let info = display::DeviceInfo {
             version: device_release,

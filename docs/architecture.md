@@ -202,7 +202,7 @@ the worker runs a scrubbed reboot.
 tests. The diagram and its dependency counts are checked against the
 workspace manifests.
 
-![Crate dependency layers: 32 crates in 10 tiers, from the 3 device binaries at the top, down through the 8 applets, to the 1 secrets crate at the bottom. All 133 in-workspace dependencies point strictly downward, and applet-to-applet edges number 0.](images/crate-graph.svg)
+![Crate dependency layers: 33 crates in 10 tiers, from the 3 device binaries at the top, down through the 8 applets, to the 1 secrets crate at the bottom. All 134 in-workspace dependencies point strictly downward, and applet-to-applet edges number 0.](images/crate-graph.svg)
 
 | Crate | Role |
 |---|---|
@@ -238,6 +238,7 @@ workspace manifests.
 | `rsk-slip39` | SLIP-39 share encoding for the display's recovery screen |
 | `rsk-ui` | Display layout, prompt text and sanitization, retained scenes and rasterization |
 | `rsk-display` | Trusted-display flows for confirmation, PIN entry and local applet screens over panel and touch traits |
+| `rsk-co5300` | CO5300 QSPI panel window geometry and the nibble-packed command/address wire format |
 
 ## Flash layout
 

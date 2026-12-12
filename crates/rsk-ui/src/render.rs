@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 RS-Key contributors
 
-//! Painting a [`Screen`] onto an ST7789-class panel. Pure and generic over
+//! Painting a [`Screen`] onto the panel. Pure and generic over
 //! `embedded_graphics::DrawTarget<Color = Rgb565>`, so the security-relevant
 //! layout — above all that the word "Allow" is painted inside [`ALLOW_RECT`], the
 //! exact region [`crate::hit_confirm`] approves — is decided here and unit-tested

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 RS-Key contributors
 
-//! The blocking I2C1 driver subset and the board's CST328 and CST3530 reports.
+//! The blocking I2C1 driver subset and the board's CST820 touch reports.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -11,8 +11,16 @@ use rp2350_emu::{MmioCtx, MmioDevice};
 use super::Regs;
 
 pub const I2C1_BASE: u32 = 0x4009_8000;
-const CST328: u32 = 0x1A;
-const CST3530: u32 = 0x58;
+/// 7-bit I2C address of the CST820 on the Waveshare RP2350-Touch-AMOLED-1.8.
+const CST820: u32 = 0x15;
+/// The one register the firmware reads: the touch report block.
+const CST820_REG: [u8; 1] = [0x01];
+const CST820_LEN: usize = 6;
+/// Longest write the controller sees: the two-byte bring-up register writes.
+const ADDR_LIMIT: usize = 2;
+/// Panel pixel bounds the CST820 reports in (physical 368x448 AMOLED).
+pub const WIDTH: usize = 368;
+pub const HEIGHT: usize = 448;
 const TARGET: u32 = 0x04;
 const DATA_CMD: u32 = 0x10;
 const INTR_STAT: u32 = 0x2C;
@@ -32,7 +40,8 @@ const TX_ABRT_SOURCE: u32 = 0x80;
 const ENABLE_STATUS: u32 = 0x9C;
 const FIFO_DEPTH: usize = 16;
 const IRQ: u32 = 37;
-const TOUCH_RESET: u64 = 1 << 17;
+/// tp_rst (GPIO5) on the AMOLED board; the controller is held reset while low.
+const TOUCH_RESET: u64 = 1 << 5;
 const READ: u32 = 1 << 8;
 const STOP: u32 = 1 << 9;
 const RX_UNDER: u32 = 1;
@@ -41,13 +50,6 @@ const TX_ABORT: u32 = 1 << 6;
 const STOP_DET: u32 = 1 << 9;
 const TX_EMPTY: u32 = 1 << 4;
 const RX_FULL: u32 = 1 << 2;
-const CST328_REPORT: [u8; 2] = [0xD0, 0x00];
-const CST328_ACK: [u8; 3] = [0xD0, 0x05, 0x00];
-const CST328_NORMAL: [u8; 2] = [0xD1, 0x09];
-const CST3530_REPORT: [u8; 4] = 0xD007_0000u32.to_be_bytes();
-const CST3530_ACK: [u8; 4] = 0xD000_02ABu32.to_be_bytes();
-const CST328_LEN: usize = 7;
-const CST3530_LEN: usize = 9;
 
 #[derive(Default)]
 pub struct Touch {
@@ -56,86 +58,56 @@ pub struct Touch {
     pub until_ns: u64,
     pub now_ns: u64,
     pub reports: u64,
-    pub normal: bool,
     pub reset: bool,
-    latched: Option<Option<(u16, u16)>>,
 }
 
 impl Touch {
     pub fn sample(&mut self, pins: u64) {
-        let reset = pins & TOUCH_RESET == 0;
-        if reset && !self.reset {
-            self.normal = false;
-            self.latched = None;
-        }
-        self.reset = reset;
+        self.reset = pins & TOUCH_RESET == 0;
     }
 
-    fn report(&mut self, target: u32) -> Option<(u16, u16)> {
-        if (target == CST328 && !self.normal) || self.reset {
+    /// A CST820 has no ack or latch: every read of register `0x01` samples the
+    /// finger state afresh, so the report is rebuilt per read rather than held.
+    fn report(&mut self) -> Option<(u16, u16)> {
+        if self.reset {
             return None;
         }
-        if let Some(report) = self.latched {
-            return report;
-        }
         self.reports += 1;
-        let point = if let Some(pad) = &mut self.pad {
+        if let Some(pad) = &mut self.pad {
             pad.read(self.now_ns)
-                .filter(|p| {
-                    usize::from(p.x) < super::panel::WIDTH
-                        && usize::from(p.y) < super::panel::HEIGHT
-                })
+                .filter(|p| usize::from(p.x) < WIDTH && usize::from(p.y) < HEIGHT)
                 .map(|p| (p.x, p.y))
         } else if self.now_ns < self.until_ns {
             self.point
         } else {
             None
-        };
-        self.latched = Some(point);
-        point
+        }
     }
 
     pub fn reboot(&mut self, now: u64) {
         self.until_ns = self.until_ns.saturating_sub(now);
         self.now_ns = 0;
-        self.normal = false;
         self.reset = true;
-        self.latched = None;
         if let Some(pad) = &mut self.pad {
             pad.reboot(now);
         }
     }
 }
 
-fn encode_report(target: u32, point: Option<(u16, u16)>) -> [u8; CST3530_LEN] {
+/// Six bytes as [`rsk_ui::touch::parse_cst820`] reads them: `[1]` low nibble is
+/// the point count, `[2]`/`[3]` the 12-bit X, `[4]`/`[5]` the 12-bit Y.
+fn encode_report(point: Option<(u16, u16)>) -> [u8; CST820_LEN] {
     let Some((x, y)) = point else {
-        return [0; CST3530_LEN];
+        return [0; CST820_LEN];
     };
-    if target == CST328 {
-        [
-            6,
-            (x >> 4) as u8,
-            (y >> 4) as u8,
-            ((x & 15) << 4 | (y & 15)) as u8,
-            0,
-            1,
-            0,
-            0,
-            0,
-        ]
-    } else {
-        [
-            0,
-            0,
-            0,
-            1,
-            x as u8,
-            y as u8,
-            0,
-            ((x >> 8) | ((y >> 8) << 4)) as u8,
-            0x20,
-        ]
-    }
+    [
+        0,
+        1,
+        ((x >> 8) & 0x0F) as u8,
+        (x & 0xFF) as u8,
+        ((y >> 8) & 0x0F) as u8,
+        (y & 0xFF) as u8,
+    ]
 }
 
 pub type SharedTouch = Arc<Mutex<Touch>>;
@@ -145,7 +117,7 @@ pub struct I2c {
     regs: Regs,
     rx: VecDeque<u8>,
     address: Vec<u8>,
-    report: [u8; CST3530_LEN],
+    report: [u8; CST820_LEN],
     index: usize,
     ended: bool,
     raw: u32,
@@ -158,7 +130,7 @@ impl I2c {
             regs: Regs::default(),
             rx: VecDeque::new(),
             address: Vec::new(),
-            report: [0; CST3530_LEN],
+            report: [0; CST820_LEN],
             index: 0,
             ended: true,
             raw: 0,
@@ -169,26 +141,21 @@ impl I2c {
         if self.regs.read(ENABLE) & 1 == 0 {
             return;
         }
-        let target = self.regs.read(TARGET);
-        let (report, len) = match target {
-            CST328 => (CST328_REPORT.as_slice(), CST328_LEN),
-            CST3530 => (CST3530_REPORT.as_slice(), CST3530_LEN),
-            _ => {
-                self.raw |= TX_ABORT | STOP_DET;
-                return;
-            }
-        };
+        if self.regs.read(TARGET) != CST820 {
+            self.raw |= TX_ABORT | STOP_DET;
+            return;
+        }
         if self.touch.lock().unwrap().reset {
             self.raw |= TX_ABORT | STOP_DET;
             return;
         }
         if word & READ != 0 {
-            if self.address != report || self.index >= len {
+            if self.address.as_slice() != CST820_REG.as_slice() || self.index >= CST820_LEN {
                 self.raw |= TX_ABORT | STOP_DET;
                 return;
             }
             if self.index == 0 {
-                self.report = encode_report(target, self.touch.lock().unwrap().report(target));
+                self.report = encode_report(self.touch.lock().unwrap().report());
             }
             if self.rx.len() < FIFO_DEPTH {
                 self.rx.push_back(self.report[self.index]);
@@ -201,20 +168,11 @@ impl I2c {
                 self.address.clear();
                 self.index = 0;
             }
-            if self.address.len() == if target == CST328 { 3 } else { 4 } {
+            if self.address.len() == ADDR_LIMIT {
                 self.raw |= TX_ABORT | STOP_DET;
                 return;
             }
             self.address.push(word as u8);
-            let address = self.address.as_slice();
-            if target == CST328 && address == CST328_NORMAL {
-                self.touch.lock().unwrap().normal = true;
-            }
-            if (target == CST328 && address == CST328_ACK)
-                || (target == CST3530 && address == CST3530_ACK)
-            {
-                self.touch.lock().unwrap().latched = None;
-            }
         }
         self.ended = word & STOP != 0;
         if self.ended {

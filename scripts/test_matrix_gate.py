@@ -619,7 +619,7 @@ def test_a_knob_whose_VALUE_moved_reddens_its_equivalence(tree, capsys):
 
 
 def test_an_equivalence_chain_that_closes_on_itself_is_rejected(tree, capsys):
-    """`firmware-2mb` = `firmware-16mb` = `firmware-2mb` was EXIT=0: the rule
+    """A closed equivalence chain was EXIT=0: the rule
     only ever looked one step, and a closed chain reaches nothing at all."""
     tree.edit(
         "assurance/configurations.toml",
@@ -632,8 +632,8 @@ def test_an_equivalence_chain_that_closes_on_itself_is_rejected(tree, capsys):
 
 
 def test_an_equivalence_to_a_column_that_is_itself_a_gap_is_rejected(tree, capsys):
-    """The other half: `abrobot-4m` = `abrobot-16m`, where the target's own cells
-    on those rows are undecided. An equivalence inherits a disposition, and
+    """The other half: a column that is itself a `gap`, where the target's own
+    cells on those rows are undecided. An equivalence inherits a disposition, and
     nobody's judgement is not one."""
     tree.edit(
         "assurance/configurations.toml",
@@ -1586,7 +1586,7 @@ def test_a_second_equivalent_cell_on_one_column_is_rejected(tree, capsys):
     cells on that pair derive the SAME delta and differ only in their row list
     and their prose — one cell written twice, with two `why` bodies free to
     argue opposite things. Measured on the real tree: appending a second
-    `firmware-2mb` = `firmware` cell for three more rows was EXIT=0 beside a
+    equivalent cell for more rows was EXIT=0 beside a
     first one whose own `why` says every other row on that column stays `gap`.
     """
     tree.edit(
@@ -1616,10 +1616,9 @@ def test_a_second_equivalent_cell_escaping_by_another_same_as_is_rejected(tree, 
     """The escape the `(column, same_as)` key left open, and the reason the key
     is now the column alone: sameness of the derived closure is an equivalence
     relation, so a second cell had only to name a DIFFERENT identical-closure
-    column to mint a new key. Measured on the real ledger: a second
-    `firmware-16mb` cell saying `same_as = "waveshare-one"` — which chains to the
-    same `firmware` — added 5 cells at EXIT=0, its `why` free to contradict the
-    first cell's."""
+    column to mint a new key. Measured on the real ledger: a second cell saying
+    `same_as` to a column that chains to the same base added cells at EXIT=0,
+    its `why` free to contradict the first cell's."""
     tree.edit(
         "assurance/configurations.toml",
         'properties = ["SEC-A-001", "SEC-A-002"]\ncolumns = ["firmware-pinned-too"]\n'
@@ -1711,8 +1710,8 @@ def test_a_knob_no_crate_the_row_builds_reads_pins_nothing(tree, capsys):
     """The fifth hole of one family, and the twin of the `-p`/`--features` one.
 
     Measured on the real tree before the rule: `env FLASH_SIZE=16M cargo kani -p
-    rsk-fido --harness reset_keeps_the_pin_gate` carried `SEC-FIDO-006A` ×
-    `firmware-16mb` to `covered` at EXIT=0, on a package whose build script reads
+    rsk-fido --harness reset_keeps_the_pin_gate` carried a property ×
+    column to `covered` at EXIT=0, on a package whose build script reads
     `AAGUID` and nothing else; one such row per column took 37 `covered` cells to
     102 over eight of the ten knob-bearing columns, still at EXIT=0. The row here
     is the same shape — `rsk-screen` has no build script and no dependency with

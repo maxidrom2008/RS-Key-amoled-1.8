@@ -7,21 +7,22 @@
 //! The flow itself — which screen is shown when, the PIN pad, the Approve/Deny
 //! wait — is [`rsk_display`], where a host can run it against a window. What is
 //! here is the part that is genuinely this board's: bringing the panel and the
-//! touch controller up, and the [`rsk_display::Hooks`] impl wiring the backlight
-//! PWM, the wake button and the firmware's own globals back in.
+//! touch controller up, and the [`rsk_display::Hooks`] impl wiring the wake
+//! button and the firmware's own globals back in. The AMOLED has no backlight,
+//! so `set_backlight` stays the trait's no-op; the panel's power rail
+//! (`DSI_PWR_EN`) is driven high at bring-up and held.
 
 use core::cell::RefCell;
 
 use embassy_rp::gpio::{Input, Output};
 use embassy_rp::i2c::{Blocking as I2cBlocking, I2c};
 use embassy_rp::peripherals::I2C1;
-use embassy_rp::pwm::{Config as PwmConfig, Pwm};
 use embassy_time::{Duration, Instant, block_for};
 
 extern crate alloc;
 use alloc::boxed::Box;
 
-use rsk_display::{BL_TOP, TouchPad};
+use rsk_display::TouchPad;
 use rsk_rsa::RsaKey;
 
 use crate::flash_storage::FlashStorage;
@@ -52,26 +53,15 @@ pub struct PanelHw {
     pub qspi: QspiDisplayTx,
     pub cs: Output<'static>,
     pub rst: Output<'static>,
-    /// GPIO16 backlight, driven as PWM for brightness (constructed at zero duty so
-    /// the panel stays dark through init — no white flash).
-    pub bl: Pwm<'static>,
+    /// The AMOLED power rail (`DSI_PWR_EN`): driven high at bring-up and held for
+    /// the device's lifetime. Held here so dropping it does not disconnect the pad.
+    pub dsi_pwr: Output<'static>,
 }
 
 /// The touch controller's I2C bus + reset pin.
 pub struct TouchHw {
     pub i2c: I2c<'static, I2C1, I2cBlocking>,
     pub rst: Output<'static>,
-}
-
-/// PWM config for the GPIO16 backlight: 8-bit `top`, non-inverted (high = lit), with
-/// `duty` as the on-fraction. Shared by `main`'s initial (zero-duty) construction and
-/// every live brightness change so the polarity always matches.
-pub fn backlight_cfg(duty: u16) -> PwmConfig {
-    // `PwmConfig` is `#[non_exhaustive]`, so build from Default and set fields.
-    let mut cfg = PwmConfig::default();
-    cfg.top = BL_TOP;
-    cfg.compare_a = duty.min(BL_TOP);
-    cfg
 }
 
 /// The touch controller on I2C1. Owns only the bus; the reset pin is pulsed
@@ -114,9 +104,6 @@ impl TouchPad for Touch {
 
 /// The board verbs and firmware globals the flow reaches through.
 pub struct DisplayHooks {
-    /// Backlight on GPIO16, driven as PWM for brightness control and held for the
-    /// device's lifetime (dropping it disconnects the pad → black panel).
-    bl: Pwm<'static>,
     // The CST820 reset (GPIO5), held so its pad isn't disconnected on drop (an
     // embassy `Output` sets funcsel = Null when dropped); never toggled after build.
     #[allow(dead_code)]
@@ -127,11 +114,10 @@ pub struct DisplayHooks {
     wake_btn: Option<(Input<'static>, bool)>,
 }
 
+// No `set_backlight` override: the AMOLED has no backlight, so the trait's no-op
+// default is the right behaviour. Sleep/wake darkens the panel by clearing to
+// black (`rsk_display::power`), which on an AMOLED turns the pixels off.
 impl rsk_display::Hooks for DisplayHooks {
-    fn set_backlight(&mut self, duty: u16) {
-        self.bl.set_config(&backlight_cfg(duty));
-    }
-
     fn sweep_dead_stack(&mut self) {
         crate::sweep::dead_stack();
     }
@@ -245,7 +231,12 @@ pub fn build(
     rng: &'static RefCell<FidoRng>,
     wake_btn: Option<(Input<'static>, bool)>,
 ) -> Ui {
-    let PanelHw { qspi, cs, rst, bl } = panel;
+    let PanelHw {
+        qspi,
+        cs,
+        rst,
+        dsi_pwr,
+    } = panel;
     let TouchHw {
         i2c,
         rst: mut tp_rst,
@@ -260,7 +251,7 @@ pub fn build(
 
     // CO5300: the 240x320 scene mapped onto the 368x448 panel (X+16). Init is
     // fixed — the panel ships non-inverted RGB565, so no inversion/order knobs.
-    let panel = Panel::new(qspi, cs, rst, damage_key);
+    let panel = Panel::new(qspi, cs, rst, dsi_pwr, damage_key);
 
     // Reset pulse (high → low → high): the CST820 holds the low phase 20 ms (its
     // BSP); the 50 ms high tail follows.
@@ -273,11 +264,7 @@ pub fn build(
     let mut touch = Touch { i2c };
     touch.init();
 
-    let hooks = DisplayHooks {
-        bl,
-        tp_rst,
-        wake_btn,
-    };
+    let hooks = DisplayHooks { tp_rst, wake_btn };
     Ui::new(panel, touch, hooks, info, cells)
 }
 

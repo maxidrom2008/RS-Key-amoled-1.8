@@ -40,6 +40,18 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 ### Changed
 
+- **AMOLED panel power rail; backlight PWM removed.** The Waveshare
+  RP2350-Touch-AMOLED-1.8 has no PWM backlight (AMOLED pixels are their own
+  emitters), so the firmware no longer builds a backlight PWM on GPIO16 and
+  `DisplayHooks::set_backlight` falls back to the `rsk_display::Hooks` no-op
+  default. Sleep/wake is unchanged in effect — `rsk_display::power` already
+  clears the panel to black on sleep, which on an AMOLED turns the pixels off.
+  In its place the firmware now drives the panel's power rail, `DSI_PWR_EN`
+  (GPIO17), high at bring-up and holds it for the device's lifetime; the vendor
+  demo asserts this rail before the panel reset, and the firmware previously left
+  it unasserted. The now-dead `PK_DISPLAY_BL_PIN` / `PK_DISPLAY_BL_PWM_SLICE` /
+  `PK_DISPLAY_BL_PWM_CHANNEL` build knobs are removed from `firmware/build.rs`,
+  `nix/firmware.nix` and `docs/build.md`. **bcdDevice → 0x0BFF.**
 - **bcdDevice → 0x0BFE.** Comment-only change in `compile_error!` message
   (renamed `firmware-display` → `firmware-waveshare-amoled-18`). No behaviour
   change; bump owed because bcdDevice counts builds.

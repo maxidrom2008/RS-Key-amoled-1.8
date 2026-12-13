@@ -770,7 +770,7 @@ run "pytest (tools/rsk)"       python -m pytest tools/rsk -q \
 # The interop allow-list is the only thing that tells an expected RS-Key/YubiKey
 # divergence from a fidelity gap, and it goes stale silently — a firmware change
 # moved maxSerializedLargeBlobArray and nobody noticed until the next two-key run.
-run "pytest (tests/interop)"   python -m pytest tests/interop -q \
+run "pytest (tests/interop)"   python -m pytest tests/interop -q -n 8 \
   --basetemp="$GATE_PYTEST_TMP/interop" "${GATE_PYTEST_KEEP[@]}"
 run "gitleaks (tree)"          gitleaks detect --redact --no-banner
 

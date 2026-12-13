@@ -153,6 +153,9 @@ pub(crate) struct Panel {
     cs: Output<'static>,
     // Keep the panel out of reset. Dropping an embassy GPIO output disconnects it.
     _rst: Output<'static>,
+    // The AMOLED power rail (DSI_PWR_EN), held high for the device's lifetime.
+    // Held so dropping it does not disconnect the pad (funcsel = Null on drop).
+    _dsi_pwr: Output<'static>,
     damage_key: rsk_ui::scene::DamageKey,
     tile_tags: [rsk_ui::scene::DamageTag; rsk_ui::scene::DAMAGE_TILES],
     tags_valid: bool,
@@ -169,12 +172,14 @@ impl Panel {
         qspi: QspiDisplayTx,
         cs: Output<'static>,
         rst: Output<'static>,
+        dsi_pwr: Output<'static>,
         damage_key: rsk_ui::scene::DamageKey,
     ) -> Self {
         let mut panel = Self {
             qspi,
             cs,
             _rst: rst,
+            _dsi_pwr: dsi_pwr,
             damage_key,
             tile_tags: [0; rsk_ui::scene::DAMAGE_TILES],
             tags_valid: false,

@@ -52,15 +52,15 @@ mod usb_fence;
 mod vendor;
 mod worker;
 
-// The `display` build turns the CO5300 panel into the status indicator, and its
-// backlight sits on GPIO16 — the default addressable-LED pin. So the panel and the
-// LED can't coexist: the flavor must be built `LED_KIND=none` (which also frees
-// GPIO16). Fail loudly at compile time rather than silently double-claim the pin.
+// The `display` build turns the CO5300 panel into the status indicator, so an
+// addressable LED would be redundant: the flavor must be built `LED_KIND=none`.
+// Fail loudly at compile time rather than silently shipping two indicators.
 #[cfg(all(feature = "display", not(led_kind = "none")))]
 compile_error!(
-    "the `display` build requires LED_KIND=none (the CO5300 panel replaces the LED \
-     and its backlight uses GPIO16); build with `LED_KIND=none ... --features \
-     display` — the `firmware-waveshare-amoled-18` nix flavor sets this for you"
+    "the `display` build requires LED_KIND=none (the CO5300 panel is the status \
+     indicator, so an addressable LED would be redundant); build with \
+     `LED_KIND=none ... --features display` — the `firmware-waveshare-amoled-18` \
+     nix flavor sets this for you"
 );
 
 use flash_storage::FLASH_SIZE;
@@ -258,26 +258,22 @@ const BUILD_DISPLAY_CS: u8 = env_u16(env!("PK_DISPLAY_CS")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_RST: u8 = env_u16(env!("PK_DISPLAY_RST")) as u8;
 #[cfg(feature = "display")]
-const BUILD_DISPLAY_BL_PIN: u8 = env_u16(env!("PK_DISPLAY_BL_PIN")) as u8;
-#[cfg(feature = "display")]
-const BUILD_DISPLAY_BL_PWM_SLICE: u8 = env_u16(env!("PK_DISPLAY_BL_PWM_SLICE")) as u8;
-#[cfg(feature = "display")]
-const BUILD_DISPLAY_BL_PWM_CHANNEL: u8 = env_u16(env!("PK_DISPLAY_BL_PWM_CHANNEL")) as u8;
+const BUILD_DISPLAY_DSI_PWR_EN: u8 = env_u16(env!("PK_DSI_PWR_EN")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_TP_RST: u8 = env_u16(env!("PK_DISPLAY_TP_RST")) as u8;
 #[cfg(feature = "display")]
 const BUILD_DISPLAY_I2C_FREQ_HZ: u32 = env_u32(env!("PK_DISPLAY_I2C_FREQ_HZ"));
 
 // Display control GPIOs are board-configurable and claimed via AnyPin::steal
-// (CS/RST/TP_RST) or Pwm::new_output_* (BL); PIO owns 10-14 and I2C1 owns 6/7.
-// Reject a pad owned by two drivers at compile time (no runtime guard).
+// (CS/RST/TP_RST/DSI_PWR_EN); PIO owns 10-14 and I2C1 owns 6/7. Reject a pad
+// owned by two drivers at compile time (no runtime guard).
 #[cfg(feature = "display")]
 const _: () = {
     const DISPLAY_CTLS: &[u8] = &[
         BUILD_DISPLAY_CS,
         BUILD_DISPLAY_RST,
         BUILD_DISPLAY_TP_RST,
-        BUILD_DISPLAY_BL_PIN,
+        BUILD_DISPLAY_DSI_PWR_EN,
     ];
     // Pins the panel's hard-wired QSPI link (10 SCLK + 11-14 DIO0-3) and I2C1
     // (6/7) own.
@@ -350,23 +346,6 @@ const _: () = {
         }
     }
 };
-
-// Backlight PWM: the only valid (pin, slice, channel) combos on the RP2350.
-// Build.rs bakes the values; catch an unsupported combo at compile time so the
-// runtime `_ => unreachable!(...)` arm below is reachable only on a typo'd build.
-#[cfg(feature = "display")]
-const _: () = assert!(
-    matches!(
-        (
-            BUILD_DISPLAY_BL_PIN,
-            BUILD_DISPLAY_BL_PWM_SLICE,
-            BUILD_DISPLAY_BL_PWM_CHANNEL
-        ),
-        (16, 0, 0) | (17, 0, 1) | (18, 1, 0) | (19, 1, 1) | (20, 2, 0) | (21, 2, 1)
-    ),
-    "unsupported backlight PWM config (BL_PIN, SLICE, CHANNEL) — \
-     see the Pwm::new_output_* match in main.rs for the supported set"
-);
 
 // Optional nuisance user/status LED to hold OFF at boot (`USR_LED_PIN`): a plain
 // GPIO some boards wire to an onboard LED that lights by default (the Seeed XIAO
@@ -906,7 +885,7 @@ async fn main(spawner: Spawner) {
     let phy = _phy;
     let rng_ref = RNG_CELL.init(RefCell::new(rng));
 
-    let device_release: u16 = 0x0BFE;
+    let device_release: u16 = 0x0BFF;
 
     {
         let (manufacturer, product) = if usb_vid == YUBICO_VID {
@@ -1156,7 +1135,6 @@ async fn main(spawner: Spawner) {
     let display_ui = {
         use embassy_rp::gpio::{Level, Output};
         use embassy_rp::i2c::{Config as I2cConfig, I2c};
-        use embassy_rp::pwm::Pwm;
 
         let Pio {
             mut common, sm0, ..
@@ -1211,34 +1189,26 @@ async fn main(spawner: Spawner) {
         } else {
             None
         };
-        // Backlight PWM — pin, slice, and channel from the board config.
-        let bl = {
-            let cfg = display::backlight_cfg(0);
-            match (
-                BUILD_DISPLAY_BL_PIN,
-                BUILD_DISPLAY_BL_PWM_SLICE,
-                BUILD_DISPLAY_BL_PWM_CHANNEL,
-            ) {
-                (16, 0, 0) => Pwm::new_output_a(p.PWM_SLICE0, p.PIN_16, cfg),
-                (17, 0, 1) => Pwm::new_output_b(p.PWM_SLICE0, p.PIN_17, cfg),
-                (18, 1, 0) => Pwm::new_output_a(p.PWM_SLICE1, p.PIN_18, cfg),
-                (19, 1, 1) => Pwm::new_output_b(p.PWM_SLICE1, p.PIN_19, cfg),
-                (20, 2, 0) => Pwm::new_output_a(p.PWM_SLICE2, p.PIN_20, cfg),
-                (21, 2, 1) => Pwm::new_output_b(p.PWM_SLICE2, p.PIN_21, cfg),
-                _ => {
-                    // Guarded by the const assert below — unreachable at runtime,
-                    // kept so the match stays exhaustive over (pin, slice, channel).
-                    unreachable!("unsupported backlight PWM config")
-                }
-            }
-        };
+        // The AMOLED power rail (DSI_PWR_EN): driven high at bring-up and held for
+        // the device's lifetime; the const asserts keep it off the hard-wired
+        // QSPI/I2C1 pins, the other panel control lines and WAKE_PIN.
+        let dsi_pwr = Output::new(
+            // SAFETY: a board-config panel pin that `main` hands to no other driver.
+            unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_DSI_PWR_EN) },
+            Level::High,
+        );
         let tp_rst = Output::new(
             // SAFETY: a board-config panel pin that `main` hands to no other driver.
             unsafe { embassy_rp::gpio::AnyPin::steal(BUILD_DISPLAY_TP_RST) },
             Level::High,
         );
 
-        let panel = display::PanelHw { qspi, cs, rst, bl };
+        let panel = display::PanelHw {
+            qspi,
+            cs,
+            rst,
+            dsi_pwr,
+        };
         let touch = display::TouchHw { i2c, rst: tp_rst };
         let info = display::DeviceInfo {
             version: device_release,

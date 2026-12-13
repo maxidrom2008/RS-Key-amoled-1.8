@@ -144,7 +144,6 @@ over the corresponding `[display]` TOML settings.
 |---|---|---|
 | `PK_DISPLAY_SPI_FREQ_HZ` | `80000000` | Panel PIO serial clock. The firmware requires half its fixed 160 MHz system clock. |
 | `PK_DISPLAY_CS`, `PK_DISPLAY_RST` | `9`, `15` | Panel control GPIOs |
-| `PK_DISPLAY_BL_PIN`, `PK_DISPLAY_BL_PWM_SLICE`, `PK_DISPLAY_BL_PWM_CHANNEL` | `16`, `0`, `0` | Backlight GPIO, PWM slice and channel. Use a supported tuple from the board wiring. |
 | `PK_DISPLAY_TP_RST`, `PK_DISPLAY_I2C_FREQ_HZ` | `5`, `400000` | Touch controller reset GPIO and I²C clock |
 
 ## Flash size and the memory map

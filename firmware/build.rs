@@ -68,9 +68,6 @@ struct BoardConfig {
     display_spi_freq_hz: Option<u32>,
     display_cs: Option<u8>,
     display_rst: Option<u8>,
-    display_bl_pin: Option<u8>,
-    display_bl_pwm_slice: Option<u8>,
-    display_bl_pwm_channel: Option<u8>,
     display_tp_rst: Option<u8>,
     display_wake_pin: Option<u8>,
     display_wake_active_high: Option<bool>,
@@ -115,9 +112,6 @@ fn parse_toml(raw: &str) -> BoardConfig {
         display_spi_freq_hz: None,
         display_cs: None,
         display_rst: None,
-        display_bl_pin: None,
-        display_bl_pwm_slice: None,
-        display_bl_pwm_channel: None,
         display_tp_rst: None,
         display_wake_pin: None,
         display_wake_active_high: None,
@@ -211,16 +205,6 @@ fn parse_toml(raw: &str) -> BoardConfig {
             ("display", "spi_freq_hz") => c.display_spi_freq_hz = Some(u32(v)),
             ("display", "cs") => c.display_cs = Some(u8(v)),
             ("display", "rst") => c.display_rst = Some(u8(v)),
-            ("display", "bl_pin") => c.display_bl_pin = Some(u8(v)),
-            ("display", "bl_pwm_slice") => c.display_bl_pwm_slice = Some(u8(v)),
-            ("display", "bl_pwm_channel") => {
-                let ch = u(v);
-                c.display_bl_pwm_channel = Some(match ch {
-                    "A" | "a" | "0" => 0,
-                    "B" | "b" | "1" => 1,
-                    _ => panic!("bl_pwm_channel: {ch}"),
-                });
-            }
             ("display", "tp_rst") => c.display_tp_rst = Some(u8(v)),
             ("display", "wake_pin") => c.display_wake_pin = Some(u8(v)),
             ("display", "wake_active_high") => c.display_wake_active_high = Some(b(v)),
@@ -574,18 +558,6 @@ fn main() {
         disp_cfg.and_then(|b| b.display_rst).unwrap_or(15)
     );
     disp_pin!(
-        "PK_DISPLAY_BL_PIN",
-        disp_cfg.and_then(|b| b.display_bl_pin).unwrap_or(16)
-    );
-    disp!(
-        "PK_DISPLAY_BL_PWM_SLICE",
-        disp_cfg.and_then(|b| b.display_bl_pwm_slice).unwrap_or(0)
-    );
-    disp!(
-        "PK_DISPLAY_BL_PWM_CHANNEL",
-        disp_cfg.and_then(|b| b.display_bl_pwm_channel).unwrap_or(0)
-    );
-    disp_pin!(
         "PK_DISPLAY_TP_RST",
         disp_cfg.and_then(|b| b.display_tp_rst).unwrap_or(5)
     );
@@ -602,9 +574,6 @@ fn main() {
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_SPI_FREQ_HZ");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_CS");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_RST");
-    println!("cargo:rerun-if-env-changed=PK_DISPLAY_BL_PIN");
-    println!("cargo:rerun-if-env-changed=PK_DISPLAY_BL_PWM_SLICE");
-    println!("cargo:rerun-if-env-changed=PK_DISPLAY_BL_PWM_CHANNEL");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_TP_RST");
     println!("cargo:rerun-if-env-changed=PK_DISPLAY_I2C_FREQ_HZ");
 

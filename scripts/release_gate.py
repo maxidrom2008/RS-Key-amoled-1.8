@@ -75,12 +75,12 @@ asserts rather than assumes.
    finding, and so is the reverse.
 4. **The two flavor loops agree.** There are exactly two `for pkg in` lists —
    the build's and the reproducibility gate's — they are equal (a rebuild gate
-   covering thirteen of fourteen images publishes the fourteenth unchecked),
+   covering eleven of twelve images publishes the twelfth unchecked),
    every name is a `mkFirmware` package of `nix/firmware.nix`, and none is a
    `no-touch` build by NAME or by the feature it compiles.
-5. **A typed count is held to the list it counts.** "build the 14 reproducible
-   firmware flavors" is a hand-typed number inside the procedure, and "the 14
-   `.uf2` flavors" / "Fourteen firmware images" are two more on the pages a
+5. **A typed count is held to the list it counts.** "build the 12 reproducible
+   firmware flavors" is a hand-typed number inside the procedure, and "the 12
+   `.uf2` flavors" / "Twelve firmware images" are two more on the pages a
    reader takes the number from. Each must equal the length of the loop.
 6. **The caller calls this builder and nothing else.** `release.yml`'s `uses:`
    must be exactly `release-build.yml`, because that identity is what the
@@ -405,7 +405,7 @@ COUNT = re.compile(r"(?<![\w.-])(\d+)(?![\w.-])")
 HEXRUN = re.compile(r"(?<![0-9a-zA-Z])[0-9a-fA-F]{4,40}(?![0-9a-zA-Z])")
 
 #: The English spellings of a small count, so rule 5b holds both halves of what
-#: this page actually says: `the 14 .uf2 flavors` and `rebuilds all fourteen
+#: this page actually says: `the 12 .uf2 flavors` and `rebuilds all twelve
 #: flavors` are one number in two spellings, and a rule reading only digits is a
 #: rule the second walks past — `claims_gate.DISCLAIMER` records what one
 #: sentence in four spellings cost.
@@ -417,7 +417,7 @@ WORDS = (
 
 #: A count of the published images, in the page's own prose, in either spelling.
 #: The nouns are closed: a wider rule reads `v0.4.10` and `SHA256SUMS` as counts.
-#: The optional `firmware` is not decoration — `docs/releases.md` says "Fourteen
+#: The optional `firmware` is not decoration — `docs/releases.md` says "Twelve
 #: firmware images", and without it that page's only count is unheld.
 PAGE_COUNT = re.compile(
     r"(?<![\w.-])(\d+|"
@@ -707,8 +707,8 @@ def selection(args: dict[str, str]) -> str:
     The `cargoFlags` list and the declarative knobs are two different mechanisms
     — a feature reaches `cargo`, a knob reaches `build.rs` through the
     derivation's environment — and both decide which bytes come out, so a
-    manifest that printed only the features would describe eleven of fourteen
-    images and silently mis-describe three.
+    manifest that printed only the features would describe eleven of twelve
+    images and silently mis-describe one.
     """
     parts = []
     flags = args.get("cargoFlags", "")
@@ -1118,8 +1118,8 @@ def check_loops_present(loops, findings: list[str]) -> list[str]:
 
 
 def check_loops_agree(loops, findings: list[str]) -> None:
-    """Rule 4b, and the one worth the most: a rebuild gate covering thirteen of
-    fourteen images publishes the fourteenth unchecked, and every other rule here
+    """Rule 4b, and the one worth the most: a rebuild gate covering eleven of
+    twelve images publishes the twelfth unchecked, and every other rule here
     stays green while it does.
 
     Every loop against the FIRST, not `loops[0]` against `loops[1]`: with a third

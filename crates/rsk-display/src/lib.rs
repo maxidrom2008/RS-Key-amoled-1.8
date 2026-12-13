@@ -475,7 +475,7 @@ where
     shown: Option<Screen>,
     /// Whether the panel has been seen *untouched* since the current ambient screen
     /// was painted, so the next contact is a deliberate tap on what is now shown.
-    /// The CST328 reports level, not edges: without this, a finger still down when a
+    /// The CST820 reports level, not edges: without this, a finger still down when a
     /// screen appears is read as a tap on it the same tick. That let the 800 ms hold
     /// approving a host ceremony — or a wake press held past the bounded release
     /// wait — land on `Screen::Onboard`, whose full-width "Continue without PIN"
@@ -537,7 +537,7 @@ where
     /// Take an already-initialized panel and touch controller, show the boot
     /// splash, restore the persisted display settings and raise the backlight.
     ///
-    /// Bringing the hardware *up* — the panel init, the CST328 reset pulse —
+    /// Bringing the hardware *up* — the panel init, the CST820 reset pulse —
     /// is the caller's: it is the one part that differs between a board and a
     /// window, and it is done by the time the flow is handed them.
     pub fn new<S: rsk_fs::Storage, R: rsk_sdk::Rng>(

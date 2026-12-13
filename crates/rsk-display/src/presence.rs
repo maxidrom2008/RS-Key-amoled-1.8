@@ -97,7 +97,7 @@ where
             note_activity();
             let _ = rsk_ui::render(&mut u.frame(), &Screen::Confirm(prompt));
             u.shown = None; // force the status loop to repaint once we release it
-            // Debounce: the CST328 reports a level, not an edge, so a finger still
+            // Debounce: the CST820 reports a level, not an edge, so a finger still
             // down from a previous ceremony would start filling this hold on the
             // first poll — one press approving two ceremonies. Every other modal
             // waits for release for the same reason; so does the button build.

@@ -12,7 +12,7 @@ const RELEASE_FLOOR_MS: Duration = Duration::from_millis(3_000);
 
 /// A touch panel. The only thing an implementation must supply is one sample; the
 /// debounce waits below are pure logic over it and a clock, so the firmware's
-/// CST328 and the emulator's mouse share them rather than each growing a copy.
+/// CST820 and the emulator's mouse share them rather than each growing a copy.
 pub trait TouchPad {
     /// The first finger's coordinate, if any, in panel pixels. Reading is expected
     /// to *consume* the report so the next one can be served, and any transport

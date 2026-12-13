@@ -45,7 +45,7 @@ const PIN_CELLS: usize = (rsk_ui::PIN_COLS * rsk_ui::PIN_ROWS) as usize;
 /// The panel this crate paints, as a recorder. The flow only ever *writes* to a
 /// panel, so what a test can check is that a frame was painted, that it stayed inside
 /// the glass, and — through [`Panel::pin_pads_painted`] — which key each pad cell put
-/// on the glass: the three the real ST7789 cannot report back.
+/// on the glass: the three the real panel cannot report back.
 pub struct Panel {
     px: Vec<Rgb565>,
     /// Full-frame repaints since construction. `rsk_ui::render` opens every screen
@@ -244,7 +244,7 @@ impl rsk_ui::scene::FrameTarget for Panel {
 }
 
 /// A scripted touch controller: each `read` hands back the next sample, then
-/// `tail` for ever. Level, not edges — the same contract the CST328 has, so the
+/// `tail` for ever. Level, not edges — the same contract the CST820 has, so the
 /// debounce waits under test see what the real pad gives them.
 pub struct Pad {
     script: VecDeque<Option<rsk_ui::Point>>,

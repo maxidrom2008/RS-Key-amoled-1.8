@@ -311,7 +311,7 @@ where
     }
 
     /// Collect a PIN on the on-screen pad (the trusted built-in-UV input). Renders the
-    /// masked keypad, block-polls the CST328 accumulating ASCII digits into `out`, and
+    /// masked keypad, block-polls the CST820 accumulating ASCII digits into `out`, and
     /// honours the same up-pending / cancel / timeout contract as the confirm
     /// wait. Owns the panel via `&mut self` (single thread executor → the worker is
     /// parked), so both the host built-in-UV path (`TouchPresence::collect_pin`) and a
@@ -377,7 +377,7 @@ where
             ),
         );
         self.shown = None; // force the status loop to repaint once we release it
-        // The CST328 reports a level, not an edge, so a finger still down from whatever
+        // The CST820 reports a level, not an edge, so a finger still down from whatever
         // preceded this pad reads as a keypress on the very first poll — and the Allow
         // button overlaps the bottom key row, so it types a stray `0` and burns a PIN
         // retry. Every other modal waits for release for the same reason; this one had

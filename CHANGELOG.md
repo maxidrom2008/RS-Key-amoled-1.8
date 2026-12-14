@@ -51,7 +51,7 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
   demo asserts this rail before the panel reset, and the firmware previously left
   it unasserted. The now-dead `PK_DISPLAY_BL_PIN` / `PK_DISPLAY_BL_PWM_SLICE` /
   `PK_DISPLAY_BL_PWM_CHANNEL` build knobs are removed from `firmware/build.rs`,
-  `nix/firmware.nix` and `docs/build.md`. **bcdDevice → 0x0BFF.**
+  `nix/firmware.nix` and `docs/build.md`. **bcdDevice → 0x0C00.**
 - **bcdDevice → 0x0BFE.** Comment-only change in `compile_error!` message
   (renamed `firmware-display` → `firmware-waveshare-amoled-18`). No behaviour
   change; bump owed because bcdDevice counts builds.

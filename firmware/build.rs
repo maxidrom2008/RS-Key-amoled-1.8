@@ -534,13 +534,12 @@ fn main() {
                 q.display_qspi_dio3.unwrap()
             );
         }
-        if env::var("PK_DSI_PWR_EN").is_err() {
-            println!(
-                "cargo:rustc-env=PK_DSI_PWR_EN={}",
-                q.display_dsi_pwr_en.unwrap()
-            );
-        }
     }
+    // DSI power enable: required for QSPI panels (AMOLED rail control). Default GPIO17.
+    disp_pin!(
+        "PK_DSI_PWR_EN",
+        qspi_cfg.and_then(|b| b.display_dsi_pwr_en).unwrap_or(17)
+    );
     // Half `BUILD_DISPLAY_SYS_CLOCK_HZ`, because the PIO transport spends two
     // instructions per nibble and sets no divider.
     disp!(

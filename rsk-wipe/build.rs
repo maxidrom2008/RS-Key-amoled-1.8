@@ -28,9 +28,8 @@ fn main() {
 
     // The wiper's LED is its only progress signal, and the README tells the
     // operator that a dark board means the image never launched — so a wiper that
-    // drives the wrong pin makes a *successful* wipe read as a failed one. GPIO16
-    // was hard-coded: on `tenstar-usb`/`seeed-xiao` nothing is wired there, and on
-    // `waveshare-touch-lcd` it is the panel backlight (audit run-34 #31).
+    // drives the wrong pin makes a *successful* wipe read as a failed one. The LED
+    // pin is resolved from the board configuration rather than hard-coded.
     let (kind, pin, order) = resolve_led();
     println!("cargo:rustc-env=PK_LED_KIND={kind}");
     println!("cargo:rustc-env=PK_LED_PIN={pin}");

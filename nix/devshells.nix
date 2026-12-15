@@ -102,7 +102,7 @@ rec {
 
       # The emulator's `--display` window (tools/emu): SDL2 is what
       # embedded-graphics-simulator opens the panel in, so the trusted-display
-      # flow can be driven with a mouse instead of a soldered CST328.
+      # flow can be driven with a mouse instead of a soldered CST820.
       sdl2
     ];
 

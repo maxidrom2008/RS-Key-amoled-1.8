@@ -11,7 +11,7 @@ out memory-corruption bugs in this code. It is not a security audit; see the
 the heap init and its zeroing
 allocator (5), and the eight GPIO-pin `steal`s (the presence button, the LED power-enable rail, the nuisance
 USR LED, the display build's wake button, and — display builds only — the panel's
-CS/DC/RST/TP_RST control lines). Three for the per-core prime sieves; one
+CS/RST/TP_RST/DSI_PWR_EN control lines). Three for the per-core prime sieves; one
 stack limit per core, core0's in `main.rs` too; two for the dead-stack sweep and
 its probe; two in the standalone flash-wipe tool.
 One reads an uncached flash byte. Three align and clear complete response buffers.
@@ -22,7 +22,7 @@ flowchart TB
     subgraph fw["firmware/src/main.rs + firmware/src/presence.rs"]
       c["heap init"]
       c2["zeroing allocator (×5)"]
-      d["GPIO pin steal ×8 (presence, LED power, USR LED, display wake + CS/DC/RST/TP_RST)"]
+      d["GPIO pin steal ×8 (presence, LED power, USR LED, display wake + CS/RST/TP_RST/DSI_PWR_EN)"]
       d2["core0 stack limit (MSPLIM)"]
     end
     subgraph kg["firmware/src/core1.rs"]
@@ -127,7 +127,7 @@ enable pin driven high to power a gated LED rail (the LED block in `main.rs`),
 the optional `USR_LED_PIN` driven to a nuisance onboard LED's OFF level and held
 (the boot block in `main.rs`), and — display builds only — the optional
 `WAKE_PIN` button that wakes the panel from display sleep **plus the panel's
-CS/DC/RST/TP_RST control lines**, all by board-config number, in the panel block
+CS/RST/TP_RST/DSI_PWR_EN pins**, all by board-config number, in the panel block
 of `main.rs`. `AnyPin::steal` is `unsafe` because the caller must
 guarantee unique ownership of that hardware pin — a `match` over `p.PIN_0..=PIN_29`
 (as the LED *data* pin uses) is impossible here, since it would double-move the
@@ -146,7 +146,7 @@ build that collides `LED_POWER_PIN` or `USR_LED_PIN` with the LED data pin or a 
 `PRESENCE_PIN` (and refuse `USR_LED_PIN` outright on a display build, whose panel
 owns those pads), rejects a `WAKE_PIN` in the LCD range (`10..=18`) or on the
 hard-wired touch I2C1 pair (PIN_6/7) — which a `WAKE_PIN=6` build did not, until 0x0A10 —
-**and rejects any of CS/DC/RST/TP_RST/BL colliding with each other, with the
+**and rejects any of CS/RST/TP_RST/DSI_PWR_EN colliding with each other, with the
 hard-wired PIO serial output (PIN_10/11) or I2C1 (PIN_6/7) lines, an enabled `WAKE_PIN`,
 or `LED_PIN`/`LED_POWER_PIN` when their LED driver is built** — a collision
 silently drives one pad from two owners at runtime, so it is checked at build time.
@@ -207,7 +207,7 @@ here to close. What the write buys is independence from the linker. Drop
 `flip-link` and that floor disappears silently, along with the only thing keeping
 this stack out of `.bss`; `MSPLIM` states the bound in code, where it can be read
 and where removing it is a visible edit. It is also where the dead-stack sweep
-(sections 23–24) reads core0's floor: without the write it reads 0 and sweeps
+(sections 20–21) reads core0's floor: without the write it reads 0 and sweeps
 nothing.
 *Safe alternative:* none. `cortex-m` offers no checked form, and the MPU route is
 both weaker (above) and more `unsafe`, not less.
@@ -236,7 +236,7 @@ core0's dead stack is zeroed after every request, keyboard OTP frame and typed
 ticket (by the worker), every flow the panel runs (through the display's hooks)
 and before a boot whose TRNG seed failed halts, and core1 zeroes its own after
 every prime search: every word from the floor that core's `MSPLIM` holds
-(sections 21–22) up to its stack pointer, both read by the code on that core,
+(sections 18–19) up to its stack pointer, both read by the code on that core,
 thirty-two stores a pass. Nothing under the live pointer is a value: the stack grows
 down, and what is below belongs to frames that have returned. An interrupt taken
 mid-sweep pushes its frame below the pointer and returns before the loop runs

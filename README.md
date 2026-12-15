@@ -52,10 +52,9 @@ Which file to take:
 | Your board | Image |
 |---|---|
 | Most RP2350 boards, 4 MB flash | `default` |
-| 2 MB flash (Seeed XIAO RP2350, Waveshare RP2350-Zero-CM) | `2mb` |
-| Bitmerse Romu | `romu` |
-| 16 MB flash (TenStar RP2350-USB) | `16mb` |
-| Waveshare RP2350-Touch-LCD-2.8 | `display` |
+| 2 MB flash | `2mb` |
+| 16 MB flash | `16mb` |
+| Waveshare RP2350-Touch-AMOLED-1.8 | `display` |
 
 The other ten images are behaviour variants (post-quantum algorithms, the FIPS
 profile, `alwaysUv`, PIN hardening). Full table, plus how to verify the cosign

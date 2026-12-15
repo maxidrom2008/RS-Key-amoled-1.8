@@ -930,7 +930,7 @@ def test_widening_the_shape_would_redden_the_shipped_tree():
         # The first three are quoted from the shipped corpus.
         "The three `SEC-DISP-*` cells stay `gap` for that reason.",
         "Refines `RSKeySecurityState!<Invariant>` — SEC-FIDO-NNN. So a reader can tell.",
-        "One cell moved: `SEC-DISP-001/002/003 × firmware-display` is now `gap`.",
+        "One cell moved: `SEC-DISP-001/002/003 × firmware-waveshare-amoled-18` is now `gap`.",
         "`PLAT-TOOL-004` is PROVEN and `TM-HOST-GATES` is MEASURED.",
         "See `formal/SEC-Boot.cfg`, `scripts/sec-fido-001.py` and the key `sec-boot-042`.",
     ],

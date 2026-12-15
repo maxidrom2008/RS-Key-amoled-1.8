@@ -1,7 +1,7 @@
 # LED
 
-The status LED is the device's only display. On the reference board (the
-**Waveshare RP2350-One**), it's a WS2812 addressable RGB on GPIO16.
+The status LED is the device's only display on builds that carry one — a
+WS2812 addressable RGB on GPIO16 by default.
 
 ## Build-time knobs
 
@@ -12,9 +12,9 @@ number of connected LEDs is configured at **runtime** via `rsk hw --led-num` (or
 
 | Knob | Default | When to change it |
 |---|---|---|
-| `LED_KIND` | `ws2812` | `ws2812` (addressable RGB), `gpio` (plain on/off), `pimoroni` (3-pin PWM RGB), `rgb_gpio` (Romu's fixed discrete RGB), or `none` (headless). See [build.md](../build.md). |
+| `LED_KIND` | `ws2812` | `ws2812` (addressable RGB), `gpio` (plain on/off), `pimoroni` (3-pin PWM RGB), `rgb_gpio` (fixed discrete RGB), or `none` (headless). See [build.md](../build.md). |
 | `LED_PIN` | `16` | A board whose addressable LED is on a different GPIO (`0..=29`). |
-| `LED_ORDER` | `rgb` | A WS2812 board with swapped red/green: set `grb` (the WS2812B standard). The Waveshare RP2350-One is `rgb`; most other parts are `grb`. |
+| `LED_ORDER` | `rgb` | A WS2812 board with swapped red/green: set `grb`, the WS2812B standard most parts use. |
 | `MAX_LEDS` | `1` | A board with **multiple** daisy-chained addressable LEDs: set it to the chain length (max `64`). Default `1` is a single onboard LED. The actual connected count is set at runtime with `rsk hw --led-num`. |
 
 ```sh
@@ -40,8 +40,8 @@ LED too. `bounce` and `flow` naturally reduce to a static colour or a single
 pixel when there is only one LED.
 
 Effects render on the **`ws2812`** backend (addressable RGB). The `gpio`,
-`pimoroni` and `rgb_gpio` backends use the classic on/off blink. On Romu,
-brightness selects whether each colour channel is on or off.
+`pimoroni` and `rgb_gpio` backends use the classic on/off blink; on
+`rgb_gpio`, brightness selects whether each colour channel is on or off.
 
 | Effect | ID | What you see | Suits |
 |---|---|---|---|

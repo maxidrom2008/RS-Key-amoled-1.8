@@ -54,7 +54,3 @@ the mdBook site.
 | `display-firmware.png` | Trusted display — Settings — Firmware (build, serial, secure-boot state) | original — rendered by `rsk_ui::render` at the panel's 240×320 (`rsk-emu --screenshots`) |
 | `display-audit.png` | Trusted display — Settings — Audit log | original — rendered by `rsk_ui::render` at the panel's 240×320 (`rsk-emu --screenshots`) |
 | `display-backup.png` | Trusted display — Settings — Backup / seed-export window | original — rendered by `rsk_ui::render` at the panel's 240×320 (`rsk-emu --screenshots`) |
-| `board-one.jpg` | Photo — Waveshare RP2350-One (reference board) | **Waveshare product photo**, used with attribution (hardware.md) |
-| `board-zero.jpg` | Photo — Waveshare RP2350-Zero (mini USB-C stick) | **Waveshare product photo**, used with attribution |
-| `board-display.jpg` | Photo — Waveshare RP2350-Touch-LCD-2.8 (display board) | **Waveshare product photo**, used with attribution |
-| `board-tenstar.jpg` | Photo — TenStar RP2350-USB (mini USB-A stick) | own device photo, composited on white, EXIF stripped |

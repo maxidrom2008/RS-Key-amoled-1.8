@@ -86,7 +86,7 @@ the rule does not miss.
 ## The paths
 
 `firmware/` and `crates/` — every crate reaches a shipped firmware flavour
-(`rsk-ui`, `rsk-bip39`, `rsk-slip39` and `mipidsi` only the `display` one, which
+(`rsk-ui`, `rsk-bip39` and `rsk-slip39` only the `display` one, which
 is shipped too), so there is no host-only crate to carve out. Cargo's own
 non-lib targets (`crates/*/tests|benches|examples/`) are excluded: cargo never
 builds them into a lib. A manifest is compared as parsed TOML over the sections

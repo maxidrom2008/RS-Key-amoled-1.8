@@ -74,10 +74,10 @@ for storage, passphrases and rotation.
 ### 1b. Sign and check both images
 
 Run these commands from the repository root in `nix develop`. The example
-uses the 4 MiB Waveshare RP2350-One.
+uses the 16 MiB Waveshare RP2350-Touch-AMOLED-1.8.
 
 ```sh
-BOARD=waveshare-one bash scripts/build.sh
+BOARD=waveshare-amoled-18 bash scripts/build.sh
 ```
 
 The [TrustZone builder](architecture.md#trustzone-build-and-boot) links the
@@ -86,9 +86,9 @@ adds the partition table to `target/trustzone/combined.elf`. Sign that
 finished ELF as a single image. For a Nix build use `result/firmware.elf`
 from `nix build .#firmware` or the ELF for the matching
 [board or feature variant](build.md#nix-build-hermetic-no-dev-shell).
-For the Waveshare display board use
-`BOARD=waveshare-touch-lcd bash scripts/build.sh --features display`
-or the `firmware-display` package.
+For the Waveshare AMOLED board use
+`BOARD=waveshare-amoled-18 bash scripts/build.sh --features display`
+or the `firmware-waveshare-amoled-18` package.
 
 Seal the ELF before converting to UF2. With rollback metadata, the ELF
 sealing path marks the original unsigned image definition as ignored.
@@ -125,7 +125,7 @@ any explicit `FLASH_SIZE` override. It is a separate SRAM program for
 erasing flash. Sign it with the same key and intended rollback version.
 
 ```sh
-BOARD=waveshare-one cargo build --locked --release -p rsk-wipe
+BOARD=waveshare-amoled-18 cargo build --locked --release -p rsk-wipe
 picotool seal --sign --hash target/thumbv8m.main-none-eabihf/release/rsk-wipe -t elf \
     rsk-wipe-signed.elf -t elf ~/.rs-key-secrets/secure_boot_key.pem \
     --major 1 --minor 0 --rollback 1

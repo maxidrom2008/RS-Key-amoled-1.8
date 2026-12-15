@@ -236,17 +236,13 @@ python tests/emu.py tests/10_fido_getinfo.py
   terminal holds down for half a second under `--touch`, and a keepalive asking
   for the touch says so there. The Yubico identity is a `VIDPID=Yubikey5` build. `--auto-touch-ms`, `--security-trace`, `--yubico`
   and `--power-cut` are refused by name.
-- **Display images** use `--image display.elf --display`. The Waveshare board's
-  PIO0 serial pins drive an ST7789 GRAM model; the window presents those captured
-  RGB565 pixels and the PWM backlight. Mouse contacts reach the firmware through
-  the CST328 or CST3530 registers on I2C1. Space presses the active-low wake button. The
-  image executes its own rendering, hit tests, PIN verification and USB replies.
-  `--headless` suppresses only the window. `--taps` and `--taps-port` retain their
-  existing grammar, with durations measured on the image clock. A scripted pad
-  owns touch input exclusively. Rendering requires single-cycle PIO observation,
-  so display images run more slowly than the ordinary image backend. The image
-  samples mouse contacts and Space on its own clock. Brief presses in the window
-  can fall between those polls.
+- **Display images** use `--image display.elf --display`. The image models the
+  board's CST820 touch controller on I2C1 and reports contacts in the panel's
+  368×448 pixel space; the CO5300 panel itself is not modelled, so the run has
+  no display window. `--taps` and `--taps-port` scripts reach the firmware
+  through the CST820 registers, with durations measured on the image clock. A
+  scripted pad owns touch input exclusively. The image samples contacts on its
+  own clock; brief presses can fall between those polls.
 - **`--usbip`** offers the image's current descriptors. Attach and detach
   power-cycle a running image; in BOOTSEL they warm-boot back into the ROM
   loader. A socket replug always cold-boots. Successful control and data
@@ -337,41 +333,7 @@ and OpenPGP PIN on the same flash, and reboots from cycle/byte-cut snapshots in
 new processes. `--only` selects a scenario. Logs, image hashes and measured
 results stay in the new `--work` directory; no board is enumerated.
 
-The display laboratory takes an ordinary Waveshare display ELF, built without
-`no-touch`, and owns a fresh flash file and loopback endpoints:
-
-```sh
-nix develop -c env BOARD=waveshare-touch-lcd LED_KIND=none FLASH_SIZE=16M \
-  bash scripts/build.sh --features display
-nix develop -c cargo build --manifest-path tools/emu/Cargo.toml \
-  --locked --release --target "$HOST"
-nix develop -c python tools/emu/image_display.py \
-  --emulator "tools/emu/target/$HOST/release/rsk-emu" \
-  --image target/trustzone/combined.elf --work /tmp/rsk-display-image --only ceremonies
-```
-
-`--only ceremonies` checks registration refusal/cancellation and approval, then
-tests the sign-in hold and verifies signatures. Registration's **Save** is a
-single tap; sign-in's **Hold to approve** requires 800 ms. `--only stale` checks
-that a held finger from a cancelled sign-in cannot approve its successor.
-`--only physical` drives a sliding contact, a lift and a foreign-channel CANCEL;
-`--only timeout` sets the on-panel deadline and checks expiry on the image clock.
-`--only pin` exercises device-PIN setup, mismatch, cancellation, wrong entry,
-persistent retries and unlock after reboot. `--only fido-pin` drives clientPIN
-0x06 and uses its decrypted token; `--only ccid-pin` drives actual CCID Secure
-VERIFY for OpenPGP and PIV, including refusal, cancellation and retry counts.
-PIN scenarios enable scrambling and locate digits in the captured pixels using
-the public font asset. They never read the firmware's keypad layout or PIN
-buffer. SRAM scans have a planted-PIN control through the same checker.
-
-Each run retains the exact ELF, emulator and Python sources, raw RGB565 frames,
-PNGs, hashes, transport samples and sampled stack bounds in a new output folder.
-The panel model supports this board's RGB565 command sequence and scan orders;
-unsupported commands and formats fail explicitly. I2C1 models the firmware's
-blocking CST328 and CST3530 transactions, FIFO status and interrupts. These models do not
-establish electrical timing, panel overclock tolerance or physical calibration.
-
-`--only operations` runs a second matrix against both backends. Every image
+`--only operations` runs the command matrix against both backends. Every image
 command records both cores' minimum SP and checks their ELF/MSPLIM bounds:
 
 | Applet | Operations and independent oracle | SRAM patterns after the response |
@@ -537,7 +499,7 @@ serial — is recognisable as emulator-made.
   itself: no wear, no partial-erase physics, and the write-once *tracking* resets
   across a restart (the bits do not — they are in the image).
 - **The trusted display**: `--display` runs it for real. The window is the panel:
-  the pixels come from the same `rsk_ui::render` the ST7789 gets, the flow is the
+  the pixels come from the same `rsk_ui::render` the board runs, the flow is the
   same `crates/rsk-display`, and the mouse enters it through the same `TouchPad`
   a finger does — held, not clicked, because a panel reports contact continuously
   and the 800 ms hold-to-approve is built on that. The ambient loop runs too, so

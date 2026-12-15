@@ -178,7 +178,7 @@ def check_rows(root):
         gate_lines.split_at_comment(body)[0]
         for rel in CHECKS
         if (root / rel).is_file()
-        for _indent, body in gate_lines.logical_lines((root / rel).read_text(errors="ignore"))
+        for _indent, body in gate_lines.logical_lines((root / rel).read_text(encoding="utf-8", errors="ignore"))
     ]
 
 
@@ -205,9 +205,9 @@ def trace_data_modules(root):
     rows = check_rows(root)
     out = {}
     for tla in sorted((root / "formal").glob("*.tla")):
-        for script in sorted(set(GENERATOR.findall(tla.read_text(errors="ignore")))):
+        for script in sorted(set(GENERATOR.findall(tla.read_text(encoding="utf-8", errors="ignore")))):
             source = root / "scripts" / script
-            text = source.read_text(errors="ignore") if source.is_file() else ""
+            text = source.read_text(encoding="utf-8", errors="ignore") if source.is_file() else ""
             wired = {s for s in sessions if s in text}
             for row in rows:
                 if script in row:
@@ -457,21 +457,21 @@ def evidence_inputs(root, name, pid, checked, module):
         for parent in scope_gate.ancestors(module, root / "formal"):
             out.add(f"formal/{parent}.tla")
     if checked.get(name):
-        out.add(str(run_count_gate.RECORD))
+        out.add(run_count_gate.RECORD.as_posix())
     out |= {f"formal/{cfg}" for cfg in checked.get(name, [])}
     out |= set(comutant_patch_files(root, name))
     snake = assurance_gate.snake(name)
     for path in sorted((root / "crates").glob("*/src/*kani*.rs")):
-        text = path.read_text(errors="ignore")
+        text = path.read_text(encoding="utf-8", errors="ignore")
         if any(snake in fn for fn in assurance_gate.FN_DEF.findall(text)):
-            out.add(str(path.relative_to(root)))
+            out.add(path.relative_to(root).as_posix())
     for path in assurance_gate.production_rust(root):
-        text = path.read_text(errors="ignore")
+        text = path.read_text(encoding="utf-8", errors="ignore")
         if any(
             tag_id == pid and tag_name == name
             for _module, tag_name, tag_id in assurance_gate.TAG.findall(text)
         ):
-            out.add(str(path.relative_to(root)))
+            out.add(path.relative_to(root).as_posix())
     return sorted(out)
 
 
@@ -971,7 +971,8 @@ def packet(root, rows):
     stale = [row for row in rows if row["vector"]["freshness"] == "stale"]
     return {
         "artifacts": [
-            (str(ARTIFACT), "python scripts/evidence_gate.py"),
+            # as_posix: the committed page must render identically on every platform.
+            (ARTIFACT.as_posix(), "python scripts/evidence_gate.py"),
             ("docs/assurance-matrix.md", "python scripts/matrix_gate.py"),
             ("assurance/reports/platform-assumptions.md", "python scripts/platform_gate.py"),
             ("formal/README.md", "python scripts/assurance_gate.py"),
@@ -1217,9 +1218,26 @@ def audit(root):
         path = root / ARTIFACT
         got = path.read_text(encoding="utf-8") if path.is_file() else ""
         if got != want:
+            # Diagnostic: print the exact committed-vs-rendered delta so a
+            # platform-specific divergence is visible in CI, not just "mismatch".
+            import difflib
+
+            diff = list(
+                difflib.unified_diff(
+                    got.splitlines(),
+                    want.splitlines(),
+                    fromfile=f"{ARTIFACT} (committed)",
+                    tofile=f"{ARTIFACT} (rendered)",
+                    lineterm="",
+                    n=1,
+                )
+            )
             findings.append(
                 f"{ARTIFACT} is not what the generator writes — run"
                 " `python scripts/evidence_gate.py --write` and commit the result"
+                f" [{len(got.splitlines())} committed vs {len(want.splitlines())}"
+                f" rendered lines; first 200 diff lines:]\n"
+                + "\n".join(diff[:200])
             )
 
     axes = {

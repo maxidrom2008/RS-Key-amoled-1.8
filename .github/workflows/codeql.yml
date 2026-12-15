@@ -22,7 +22,7 @@
 # path-filtered PR is one that counts against it — the same shape as the
 # `paths:`-versus-job-`if:` trap ci.yml's header describes.
 
-name: codeql
+name: CodeQL security scan
 
 on:
   workflow_dispatch:

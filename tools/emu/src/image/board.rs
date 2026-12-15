@@ -75,7 +75,6 @@ pub struct Options {
     pub trace: bool,
     pub inspect_port: Option<u16>,
     pub display: bool,
-    pub headless: bool,
     pub taps: Vec<crate::taps::Tap>,
     pub taps_port: Option<u16>,
 }
@@ -83,7 +82,6 @@ pub struct Options {
 /// Why a power-up ended, and so what the next one keeps.
 #[derive(Debug, PartialEq, Eq)]
 enum End {
-    Quit,
     /// A reset the image asked for: the watchdog scratch survives it.
     Warm {
         bootsel: bool,
@@ -235,7 +233,6 @@ struct CcidFlight {
 }
 
 struct Board {
-    view: Option<super::window::View>,
     display_input: Option<super::touch::SharedTouch>,
     opts: Options,
     rom: Vec<u8>,
@@ -280,7 +277,6 @@ pub fn run(opts: Options) -> Result<(), String> {
         let end = board.serve()?;
         board.unplug()?;
         let scratch = match end {
-            End::Quit => return Ok(()),
             End::Warm { .. } => Some(board.chip.scratch()),
             End::PowerCycle => {
                 board.hid.owners.clear();
@@ -397,12 +393,11 @@ impl Board {
         }
         let mut chip = Chip::power_up(&rom, elf.clone(), &seed, &flash, rows, None)?;
         if let Some(input) = &display_input {
-            chip.enable_panel(input.clone())?;
+            chip.enable_touch(input.clone())?;
         }
         let hc = Hc::new(chip.usb.clone());
         Ok(Self {
             display_input,
-            view: (opts.display && !opts.headless).then(super::window::View::new),
             opts,
             rom,
             elf,
@@ -476,7 +471,7 @@ impl Board {
             scratch,
         )?;
         if let Some(input) = &self.display_input {
-            chip.enable_panel(input.clone())?;
+            chip.enable_touch(input.clone())?;
         }
         self.chip = chip;
         self.boot_mode = BootMode::Image;
@@ -516,11 +511,6 @@ impl Board {
         let mut next = self.next_event();
         let mut steps = 0u64;
         loop {
-            if let Some(view) = &mut self.view
-                && !view.pump(&mut self.chip)
-            {
-                return Ok(End::Quit);
-            }
             let mut asked = false;
             while let Ok(r) = self.rx.try_recv() {
                 asked = true;
@@ -764,8 +754,8 @@ impl Board {
     fn inspect(&mut self, command: Command, dead: bool) -> Result<String, String> {
         match command {
             Command::PanelWake(down) => {
-                if self.chip.panel.is_none() {
-                    return Err("panel model is disabled".into());
+                if self.chip.touch.is_none() {
+                    return Err("touch model is disabled".into());
                 }
                 self.chip.press_wake(down);
                 Ok(format!("wake_pressed={down}"))
@@ -789,13 +779,7 @@ impl Board {
                 touch.point = None;
                 Ok("released=touch".into())
             }
-            Command::Panel => self.chip.panel_status(),
-            Command::PanelRead => self
-                .chip
-                .panel
-                .as_ref()
-                .map(|p| p.read())
-                .ok_or_else(|| "panel model is disabled".into()),
+            Command::Panel => self.chip.touch_status(),
             Command::Where => Ok(self.chip.whereabouts()),
             Command::Status => Ok(format!(
                 "cycle={} emulated_ns={} ready={} dead={} bootloader={} power_ups={} programmed_bytes={} last_cut={} fatal_fenced={}",

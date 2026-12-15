@@ -137,7 +137,7 @@ why = "the panel's PIN-change door: its only production caller is crates/rsk-dis
 file = "crates/rsk-fido/src/clientpin.rs"
 function = "spend_and_verify_local_pin"
 basis = "unlinked-crate"
-why = "the same door onto the EF_PIN retry counter, called only from crates/rsk-display/src/gates.rs — absent from this image for the reason its `column = \"firmware-display\"` records"
+why = "the same door onto the EF_PIN retry counter, called only from crates/rsk-display/src/gates.rs — absent from this image for the reason its `column = \"firmware-waveshare-amoled-18\"` records"
 
 [[absent]]
 file = "firmware/src/pin_lock.rs"

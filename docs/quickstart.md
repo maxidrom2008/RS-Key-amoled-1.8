@@ -39,7 +39,7 @@ such as Google Chrome or Microsoft Edge.
 Download the newest `rs-key-<version>-default.uf2` from the
 [releases page](https://github.com/TheMaxMur/RS-Key/releases/latest). Take
 `2mb`, `16mb` or `display` instead if that is your board;
-[releases.md](releases.md) has the table of all fourteen images, the cosign
+[releases.md](releases.md) has the table of all twelve images, the cosign
 signature check, and the reproducibility check.
 
 Every published image is a **touch build**: FIDO operations (registering,

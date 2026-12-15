@@ -91,12 +91,12 @@ body = '''
 [[abstraction]]
 id = "NAR-BUTTON-BUILD"
 disposition = "open-obligation"
-cites = ["question:firmware-display"]
+cites = ["question:firmware-waveshare-amoled-18"]
 why = '''
 The display build's presence path is not modelled here at all, and the
-obligation is open where it belongs: the `firmware-display` column of the
-build-configuration matrix carries the settling question a panel that bypasses
-the reset window has to be answered in.
+obligation is open where it belongs: the `firmware-waveshare-amoled-18`
+column of the build-configuration matrix carries the settling question a
+panel that bypasses the reset window has to be answered in.
 '''
 body = '''
 - **The button build only** (`presence.shows_confirm() = FALSE`), so the reset

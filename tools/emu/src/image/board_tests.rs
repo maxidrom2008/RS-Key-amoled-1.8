@@ -30,7 +30,6 @@ fn board_with_taps(taps: Vec<crate::taps::Tap>) -> Board {
         trace: false,
         inspect_port: None,
         display: !taps.is_empty(),
-        headless: true,
         taps,
         taps_port: None,
     });

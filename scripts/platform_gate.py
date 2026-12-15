@@ -626,7 +626,9 @@ def unsafe_files(root):
     """rel -> (its lexed code, its raw text), per first-party `.rs` with the token."""
     out = {}
     for rel in sorted(gate_lines.tree_files(root)):
-        if rel.suffix != ".rs" or str(rel).startswith(UNSAFE_EXCLUDED):
+        # as_posix(): str(Path) is backslashed on Windows, so the exclusion
+        # would silently stop matching there and third_party would leak in.
+        if rel.suffix != ".rs" or rel.as_posix().startswith(UNSAFE_EXCLUDED):
             continue
         raw = (root / rel).read_text(errors="replace")
         code = gate_lines.rust_code(raw)
@@ -644,8 +646,10 @@ def unsafe_candidates(root):
     registry row and a new `unsafe` in a file that already had one was **exit
     0** — the both-ways rule cannot see a candidate that did not change.
     """
+    # as_posix() in the key: the registry's covers tokens are forward-slashed,
+    # and a backslashed key would miss them in the both-ways check on Windows.
     return {
-        f"{rel}#{key}": f"an `unsafe` site in {rel}, justified in {UNSAFE_PAGE}"
+        f"{rel.as_posix()}#{key}": f"an `unsafe` site in {rel}, justified in {UNSAFE_PAGE}"
         for rel, (code, raw) in unsafe_files(root).items()
         for key in site_keys(code, raw)
     }
@@ -2636,7 +2640,7 @@ def render(root, registered=None, dated=None):
         "",
         f"{len(accepted)} rows accept a risk rather than discharging it, and an"
         " accepted risk that is not published is a decision only this file knows"
-        f" about. `{LIMITATIONS}` is where the project publishes them; a row the"
+        f" about. `{LIMITATIONS.as_posix()}` is where the project publishes them; a row the"
         " page names pins the section back, and the pin and the page must agree"
         " about which section that is.",
         "",
@@ -2648,7 +2652,7 @@ def render(root, registered=None, dated=None):
         anchor = ref.partition("#")[2]
         out.append(
             f"| `{name}` | "
-            + (f"[{cell(headings.get(anchor, anchor))}](../../{LIMITATIONS}#{anchor})"
+            + (f"[{cell(headings.get(anchor, anchor))}](../../{LIMITATIONS.as_posix()}#{anchor})"
                if ref else "**not published there**")
             + " |"
         )

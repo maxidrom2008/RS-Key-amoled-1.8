@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 RS-Key contributors
 
-name: preview-publish
+name: Preview publish - after CI
 
 on:
   workflow_run:
-    workflows: [ci]
+    workflows: ["CI build, test and gate"]
     types: [completed]
 
 permissions:

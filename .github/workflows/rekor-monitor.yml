@@ -34,7 +34,7 @@
 # rekor-monitor ships no tags/releases, so the reusable workflow is pinned to a
 # main commit; Dependabot's weekly github-actions group keeps the pin fresh.
 
-name: rekor-monitor
+name: Rekor transparency-log monitor
 
 on:
   schedule:

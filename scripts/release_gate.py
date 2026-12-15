@@ -75,12 +75,12 @@ asserts rather than assumes.
    finding, and so is the reverse.
 4. **The two flavor loops agree.** There are exactly two `for pkg in` lists —
    the build's and the reproducibility gate's — they are equal (a rebuild gate
-   covering thirteen of fourteen images publishes the fourteenth unchecked),
+   covering eleven of twelve images publishes the twelfth unchecked),
    every name is a `mkFirmware` package of `nix/firmware.nix`, and none is a
    `no-touch` build by NAME or by the feature it compiles.
-5. **A typed count is held to the list it counts.** "build the 14 reproducible
-   firmware flavors" is a hand-typed number inside the procedure, and "the 14
-   `.uf2` flavors" / "Fourteen firmware images" are two more on the pages a
+5. **A typed count is held to the list it counts.** "build the 12 reproducible
+   firmware flavors" is a hand-typed number inside the procedure, and "the 12
+   `.uf2` flavors" / "Twelve firmware images" are two more on the pages a
    reader takes the number from. Each must equal the length of the loop.
 6. **The caller calls this builder and nothing else.** `release.yml`'s `uses:`
    must be exactly `release-build.yml`, because that identity is what the
@@ -236,7 +236,7 @@ ENTRIES = (
         "statement": "Fetches the tagged tree, deep enough that the tag gate below can read `origin/main` out of it.",
     },
     {
-        "step": "DeterminateSystems/nix-installer-action",
+        "step": "cachix/install-nix-action",
         "subject": "none",
         "statement": "Installs Nix. The build's determinism rests on the sandbox this provides, not on the runner image.",
     },
@@ -405,7 +405,7 @@ COUNT = re.compile(r"(?<![\w.-])(\d+)(?![\w.-])")
 HEXRUN = re.compile(r"(?<![0-9a-zA-Z])[0-9a-fA-F]{4,40}(?![0-9a-zA-Z])")
 
 #: The English spellings of a small count, so rule 5b holds both halves of what
-#: this page actually says: `the 14 .uf2 flavors` and `rebuilds all fourteen
+#: this page actually says: `the 12 .uf2 flavors` and `rebuilds all twelve
 #: flavors` are one number in two spellings, and a rule reading only digits is a
 #: rule the second walks past — `claims_gate.DISCLAIMER` records what one
 #: sentence in four spellings cost.
@@ -417,7 +417,7 @@ WORDS = (
 
 #: A count of the published images, in the page's own prose, in either spelling.
 #: The nouns are closed: a wider rule reads `v0.4.10` and `SHA256SUMS` as counts.
-#: The optional `firmware` is not decoration — `docs/releases.md` says "Fourteen
+#: The optional `firmware` is not decoration — `docs/releases.md` says "Twelve
 #: firmware images", and without it that page's only count is unheld.
 PAGE_COUNT = re.compile(
     r"(?<![\w.-])(\d+|"
@@ -707,8 +707,8 @@ def selection(args: dict[str, str]) -> str:
     The `cargoFlags` list and the declarative knobs are two different mechanisms
     — a feature reaches `cargo`, a knob reaches `build.rs` through the
     derivation's environment — and both decide which bytes come out, so a
-    manifest that printed only the features would describe eleven of fourteen
-    images and silently mis-describe three.
+    manifest that printed only the features would describe eleven of twelve
+    images and silently mis-describe one.
     """
     parts = []
     flags = args.get("cargoFlags", "")
@@ -822,7 +822,11 @@ def label_of(package: str) -> str:
 
 
 def digest(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Hash the canonical LF bytes, not the working-tree bytes: a Windows checkout
+    # with core.autocrlf holds CRLF, and hashing those would pin a digest Linux CI
+    # (which checks out LF) can never reproduce. Git stores LF, so LF is the
+    # content the digest is meant to cover.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def is_commit(root: pathlib.Path, hexish: str) -> bool:
@@ -1114,8 +1118,8 @@ def check_loops_present(loops, findings: list[str]) -> list[str]:
 
 
 def check_loops_agree(loops, findings: list[str]) -> None:
-    """Rule 4b, and the one worth the most: a rebuild gate covering thirteen of
-    fourteen images publishes the fourteenth unchecked, and every other rule here
+    """Rule 4b, and the one worth the most: a rebuild gate covering eleven of
+    twelve images publishes the twelfth unchecked, and every other rule here
     stays green while it does.
 
     Every loop against the FIRST, not `loops[0]` against `loops[1]`: with a third
@@ -1296,7 +1300,7 @@ def check_caller(root: pathlib.Path, findings: list[str]) -> None:
     """
     text = (root / CALLER).read_text(encoding="utf-8")
     called = [found["path"] for found in CALLED.finditer(text)]
-    want = f"./{WORKFLOW}"
+    want = f"./{WORKFLOW.as_posix()}"
     if called != [want]:
         findings.append(
             f"{CALLER} calls {called or 'nothing'} and this manifest reads"
@@ -1616,8 +1620,8 @@ def body(root, job, packages, flavors, built, published) -> list[str]:
         REGION_HEADER,
         "",
         "Generated by `scripts/release_gate.py` from "
-        + ", ".join(f"`{path}`" for path in PROCEDURE[:-1])
-        + f" and `{PROCEDURE[-1]}`. Every command and every input below was read"
+        + ", ".join(f"`{path.as_posix()}`" for path in PROCEDURE[:-1])
+        + f" and `{PROCEDURE[-1].as_posix()}`. Every command and every input below was read"
         " out of those files on the run that wrote this table; a file that no"
         " longer says the same thing fails `check-assurance.sh`.",
         "",
@@ -1692,7 +1696,7 @@ def body(root, job, packages, flavors, built, published) -> list[str]:
         "",
         "The build step and the reproducibility gate iterate the same list, and"
         " a difference between them is a `check-assurance.sh` failure. Every published"
-        f" image is `{NIX}`'s package of the same name.",
+        f" image is `{NIX.as_posix()}`'s package of the same name.",
         "",
         "| Flavor | Published as | Build selection |",
         "|---|---|---|",
@@ -1706,7 +1710,7 @@ def body(root, job, packages, flavors, built, published) -> list[str]:
         "",
         "### Inside the sandbox",
         "",
-        f"What `nix build .#<flavor>` runs, out of `{NIX}`:",
+        f"What `nix build .#<flavor>` runs, out of `{NIX.as_posix()}`:",
         "",
         "```sh",
     ]
@@ -1725,7 +1729,7 @@ def body(root, job, packages, flavors, built, published) -> list[str]:
         "|---|---|",
     ]
     for path in PROCEDURE:
-        out.append(f"| `{path}` | `{digest(root / path)}` |")
+        out.append(f"| `{path.as_posix()}` | `{digest(root / path)}` |")
     out += [
         "",
         "The CI code that runs them, pinned by commit:",

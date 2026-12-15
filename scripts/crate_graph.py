@@ -61,7 +61,7 @@ DENY = ROOT / "deny.toml"
 TIERS = [
     ("BINARIES", "device binaries", "#3E3A36", ["firmware", "firmware-ns", "rsk-wipe"]),
     ("DISPLAY FLOW", "which screen is shown when — display build only", "#57514A",
-     ["rsk-display"]),
+     ["rsk-display", "rsk-co5300"]),
     ("DEVICE WIRING", "which applets exist, and how a message reaches one", "#57514A",
      ["rsk-device"]),
     (

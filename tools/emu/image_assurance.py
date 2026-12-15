@@ -108,7 +108,7 @@ class ImageDeadline:
 
 class Device:
     def __init__(self, binary, image, store, directory, label, usbip=None, rom=None,
-                 display=False, taps_port=None, headless=True, *, check_boot_led=False):
+                 display=False, taps_port=None, *, check_boot_led=False):
         self.fido_port, self.ccid_port, self.inspect_port = ports(3, (usbip, taps_port))
         self.log_path = directory / f"{label}.log"
         self.log = self.log_path.open("w")
@@ -118,8 +118,6 @@ class Device:
             args += ["--image", str(image), "--inspect-port", str(self.inspect_port)]
             if display:
                 args += ["--display"]
-                if headless:
-                    args += ["--headless"]
             if taps_port:
                 args += ["--taps-port", str(taps_port)]
             if rom:

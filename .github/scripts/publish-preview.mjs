@@ -23,12 +23,7 @@ export const SAFE_VARIANTS = [
   "display",
   "2mb",
   "16mb",
-  "board-waveshare-one",
-  "board-tenstar-usb",
-  "board-seeed-xiao",
-  "board-waveshare-touch-lcd",
-  "board-abrobot-4m",
-  "board-abrobot-16m",
+  "board-waveshare-amoled-18",
   "strict-config",
 ];
 

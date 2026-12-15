@@ -805,8 +805,10 @@ def audit(root, relock=False):
     # git's answer, like the other guards: a filesystem walk also finds the
     # agent worktrees under `.claude/` and the generated `book/`, whole second
     # copies of the tree in which a citation would resolve to the wrong file.
+    # as_posix, not str: on Windows str(Path) flips git's forward slashes to
+    # backslashes and no forward-slash citation would ever match.
     tracked = {
-        str(rel)
+        rel.as_posix()
         for rel in gate_lines.tree_files(root)
         if rel.suffix.lstrip(".") in EXTS.split("|")
     }
@@ -909,7 +911,7 @@ def audit(root, relock=False):
             # Recorded before the ladder, not inside it: a citation that trips an
             # earlier rule is still cited, and reporting it as an orphaned lock
             # entry too is one cause wearing two messages.
-            cited.add((str(page), seen, start, end))
+            cited.add((page.as_posix(), seen, start, end))
             if start < 1:
                 # `:0` is not a line. It slipped past both bounds checks and then
                 # read `body[-1]`, so it silently asserted about the LAST line.
@@ -928,7 +930,7 @@ def audit(root, relock=False):
                 # Absent a lock file there is nothing to compare against, and a
                 # tree that has never been locked is not lying about anything;
                 # `test_the_lock_covers_every_citation` is what keeps it present.
-                key = (str(page), seen, start, end)
+                key = (page.as_posix(), seen, start, end)
                 now = (lock_text(body[start - 1]), lock_text(body[end - 1]))
                 entries[key] = now
                 was = locked.get(key)

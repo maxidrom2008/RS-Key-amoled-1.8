@@ -1,6 +1,6 @@
 # rsk-wipe
 
-A RAM-only flash-erase utility for the Waveshare RP2350-One — a Rust/embassy
+A RAM-only flash-erase utility for the RP2350 — a Rust/embassy
 port of upstream [pico-nuke](https://github.com/polhenarejos/pico-nuke)
 (itself the pico-sdk `flash_nuke` example).
 
@@ -17,7 +17,7 @@ verified from a blank slate between firmware tests. On run it:
    total: the KV store sits at the *top* of flash, so an under-sized wipe erases
    the code, leaves every sealed secret, and still blinks green. Build it the way
    you built the firmware:
-   `BOARD=waveshare-touch-lcd cargo build --release -p rsk-wipe`,
+   `BOARD=waveshare-amoled-18 cargo build --release -p rsk-wipe`,
 3. writes a `"NUKE"` eyecatcher into page 0 (so picotool can spot a wiped device),
 4. **green ×3** — the sequence completed,
 5. reboots to BOOTSEL (`reset_to_usb_boot`) so the `RP2350` drive reappears.
@@ -30,8 +30,8 @@ normal second-stage XIP setup never ran.
 
 The WS2812 pin and colour order come from `BOARD`'s `[led]` block (`LED_PIN` /
 `LED_ORDER` override), so the wiper signals on the same LED the firmware uses. A
-board with `kind = "none"` — the display build — drives nothing at all; its GPIO16
-is the panel backlight, so read the outcome functionally there rather than by eye.
+board with `kind = "none"` — the AMOLED target — drives nothing at all, so read
+the outcome functionally rather than by eye.
 
 The startup **white strobe** is the key diagnostic — no flashed firmware blinks
 white, so:
@@ -67,7 +67,7 @@ so a wiper built for the wrong board can erase too little *and* signal on a GPIO
 that is the display backlight.
 
 ```sh
-nix develop -c env BOARD=waveshare-one cargo build --release -p rsk-wipe
+nix develop -c env BOARD=waveshare-amoled-18 cargo build --release -p rsk-wipe
 nix develop -c picotool uf2 convert \
   target/thumbv8m.main-none-eabihf/release/rsk-wipe -t elf rsk-wipe.uf2
 

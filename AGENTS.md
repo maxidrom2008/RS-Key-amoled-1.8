@@ -312,3 +312,6 @@ Never merge, release, deploy, alter secrets or repository permissions, change pr
 - Run relevant tests and review the complete diff before pushing.
 - CI repair limit: five iterations.
 
+## Log reading
+- **Never read logs directly.** Use `C:\Users\user\rskey\temp\log_reader.py` to extract errors and warnings from log files. The tool searches for error patterns (`error:`, `FAILED`, `panicked at`, `undefined reference`, `command not found`, etc.) and outputs only those lines with context. Usage: `python log_reader.py <logfile> [--max-lines N] [--warnings] [--context N]`. Direct log reading causes anti-doom-loop blocks and is prohibited.
+

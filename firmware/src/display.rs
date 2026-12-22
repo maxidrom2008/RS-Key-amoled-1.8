@@ -39,6 +39,16 @@ pub use rsk_display::{DeviceInfo, DeviceKeys, UI_YIELD_FLOOR_MS, piv_ref_title};
 /// RP2350-Touch-AMOLED-1.8.
 const CST820_ADDR: u16 = 0x15;
 
+/// CST820 bring-up: settle after the reset tail, then each init register retries
+/// until it ACKs — a missed ACK at reset leaves touch dead for the session.
+const TOUCH_INIT_SETTLE_MS: u64 = 100;
+const TOUCH_INIT_ATTEMPTS: u8 = 5;
+const TOUCH_INIT_RETRY_MS: u64 = 20;
+/// Consecutive read NACKs that trigger one bounded re-init (self-heal), so a
+/// lost bring-up recovers instead of reading "no touch" forever.
+const TOUCH_NACK_HEAL_RUN: u8 = 20;
+const TOUCH_REINIT_COOLDOWN_MS: u64 = 2000;
+
 /// This board's instance of the flow.
 pub type Ui = rsk_display::Ui<'static, Panel, Touch, DisplayHooks>;
 /// The on-screen presence backend over this board's panel.
@@ -68,17 +78,34 @@ pub struct TouchHw {
 /// once during [`build`].
 pub struct Touch {
     i2c: I2c<'static, I2C1, I2cBlocking>,
+    nack_run: u8,
+    last_reinit: Instant,
 }
 
 impl Touch {
     /// CST820 bring-up after the reset pulse, in point mode (Waveshare's BSP):
     /// data-start, disable auto-sleep, polling work mode, point read mode.
     fn init(&mut self) {
-        let _ = self.i2c.blocking_write(CST820_ADDR, &[0x15, 0x01]);
-        block_for(Duration::from_millis(100));
-        let _ = self.i2c.blocking_write(CST820_ADDR, &[0xFE, 0xFF]);
-        let _ = self.i2c.blocking_write(CST820_ADDR, &[0x00, 0x00]);
-        let _ = self.i2c.blocking_write(CST820_ADDR, &[0xFA, 0x60]);
+        block_for(Duration::from_millis(TOUCH_INIT_SETTLE_MS));
+        for reg in [&[0x15, 0x01], &[0xFE, 0xFF], &[0x00, 0x00], &[0xFA, 0x60]] {
+            for attempt in 0..TOUCH_INIT_ATTEMPTS {
+                if self.i2c.blocking_write(CST820_ADDR, reg).is_ok() {
+                    break;
+                }
+                if attempt + 1 < TOUCH_INIT_ATTEMPTS {
+                    block_for(Duration::from_millis(TOUCH_INIT_RETRY_MS));
+                }
+            }
+        }
+    }
+
+    /// Read the CST820 product ID register (0xA7). Returns 0xB7 on a genuine CST820.
+    fn read_id(&mut self) -> Option<u8> {
+        let mut buf = [0u8; 1];
+        match self.i2c.blocking_write_read(CST820_ADDR, &[0xA7], &mut buf) {
+            Ok(()) => Some(buf[0]),
+            Err(_) => None,
+        }
     }
 
     /// CST820 read: six-byte report at register `0x01`. No ack mechanism — the
@@ -86,8 +113,23 @@ impl Touch {
     fn read_report(&mut self) -> Option<rsk_ui::Point> {
         let mut buf = [0u8; 6];
         match self.i2c.blocking_write_read(CST820_ADDR, &[0x01], &mut buf) {
-            Ok(()) => rsk_ui::touch::parse_cst820(&buf),
-            Err(_) => None,
+            Ok(()) => {
+                self.nack_run = 0;
+                // CST820 reports coordinates in native panel resolution (368×448),
+                // not 12-bit (0-4095). Use them directly — no scaling needed.
+                rsk_ui::touch::parse_cst820(&buf)
+            }
+            Err(_) => {
+                self.nack_run = self.nack_run.saturating_add(1);
+                if self.nack_run >= TOUCH_NACK_HEAL_RUN
+                    && self.last_reinit.elapsed().as_millis() >= TOUCH_REINIT_COOLDOWN_MS
+                {
+                    self.init();
+                    self.last_reinit = Instant::now();
+                    self.nack_run = 0;
+                }
+                None
+            }
         }
     }
 }
@@ -95,8 +137,7 @@ impl Touch {
 impl TouchPad for Touch {
     /// Read the first finger's coordinate, if any, then clear the report so the
     /// controller serves the next one. Any I2C error reads as "no touch". The
-    /// coordinate is already in panel pixels: the CST820 reports the panel's own
-    /// axes (rotation 0), so no swap or mirror step follows.
+    /// CST820 reports coordinates in native panel resolution (368×448).
     fn read(&mut self) -> Option<rsk_ui::Point> {
         self.read_report()
     }
@@ -261,8 +302,20 @@ pub fn build(
     block_for(Duration::from_millis(20));
     tp_rst.set_high();
     block_for(Duration::from_millis(50));
-    let mut touch = Touch { i2c };
+    let mut touch = Touch {
+        i2c,
+        nack_run: 0,
+        last_reinit: Instant::now(),
+    };
     touch.init();
+
+    // Diagnostic: read the CST820 product ID (reg 0xA7, expect 0xB7).
+    // If the ID is wrong, the board has a different touch chip and the CST820
+    // driver will not work. Panic with the actual ID so we know what chip is present.
+    let id = touch.read_id().unwrap_or(0xFF);
+    if id != 0xB7 {
+        panic!("Wrong touch chip ID: expected 0xB7 (CST820), got {id:#04x}");
+    }
 
     let hooks = DisplayHooks { tp_rst, wake_btn };
     Ui::new(panel, touch, hooks, info, cells)
